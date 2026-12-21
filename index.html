@@ -899,6 +899,7 @@ function initApp(){
       shopRenderer=new THREE.WebGLRenderer({canvas:shopCanvas,antialias:true,alpha:true,powerPreference:'low-power'});
       shopRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
       shopRenderer.setClearColor(0x000000,0);
+      shopRenderer.outputEncoding=THREE.sRGBEncoding;shopRenderer.toneMapping=THREE.ACESFilmicToneMapping;shopRenderer.toneMappingExposure=1.08;
     }catch(shopRendererError){
       shopRenderer=null;
       console.warn('Shop 3D preview unavailable; main game remains active:',shopRendererError);
@@ -912,7 +913,7 @@ function initApp(){
     const shopRing=new THREE.Mesh(new THREE.TorusGeometry(1.8,.035,10,80),new THREE.MeshBasicMaterial({color:0xc45aff}));
     shopRing.rotation.x=Math.PI/2;shopRing.position.y=-.005;shopScene.add(shopRing);
 
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.outputEncoding=THREE.sRGBEncoding;
     document.body.appendChild(renderer.domElement);
   }catch(e){throw new Error('WebGL error: '+e.message)}
 
