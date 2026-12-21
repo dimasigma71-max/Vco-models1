@@ -231,6 +231,14 @@ const ok=(c,l)=>{if(c){pass++;console.log('  ✓',l)}else{fail++;console.log('  
   console.log('== K. финал: 150 кадров на месте ==');
   await step(150);
 
+  console.log('\n== L. фичи GCO 22-23 ==');
+  ok(typeof w.addXP==='function'&&typeof w.updateFeatures==='function','XP-система и updateFeatures на месте');
+  const xpHud=w.document.getElementById('xpHud');ok(xpHud&&xpHud.textContent.includes('LVL'),'XP HUD отображает уровень: '+xpHud.textContent);
+  const xpBefore=xpHud.textContent;w.addXP(500,'тест');ok(xpHud.textContent!==xpBefore,'XP растёт: '+xpBefore+' -> '+xpHud.textContent);
+  ok(w.document.getElementById('btnRace')!==null,'кнопка гонки есть');
+  ok(w.document.getElementById('driftHud')!==null,'drift HUD есть');
+  ok(w.document.getElementById('emotionMenu')!==null,'меню эмоций есть');
+
   console.log('\n== ОТЧЁТ ==');
   const loaded=infolog.filter(l=>l.includes('Модель успешно загружена')).length;
   const loadErr=infolog.filter(l=>l.includes('Ошибка загрузки')).length;
