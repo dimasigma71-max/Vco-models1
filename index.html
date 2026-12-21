@@ -317,6 +317,9 @@ canvas{display:block;touch-action:none}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 12px rgba(255,255,255,.12)
 }
 #weaponMenu .weapon-slot.locked{opacity:.42}
+#emotionMenu{position:fixed;right:10px;bottom:180px;z-index:156;display:flex;flex-direction:column;gap:7px;min-width:142px;padding:9px;border-radius:14px;border:1.5px solid rgba(255,255,255,.58);background:rgba(13,22,35,.72);box-shadow:0 8px 24px rgba(0,0,0,.3);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+#emotionMenu .weapon-slot{width:100%;height:46px;display:flex;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:#fff;font-size:23px;text-align:left;cursor:pointer}
+#emotionMenu .weapon-slot small{font-size:13px;font-weight:700;color:#fff}
 #carControls{position:fixed;inset:0;z-index:25;pointer-events:none}
 #carControls>*{pointer-events:auto}
 #carControls .steer{
@@ -581,6 +584,12 @@ canvas{display:block;touch-action:none}
     <button class="btn" id="btnReload" aria-label="Перезарядка">🔄</button>
     <button class="btn" id="btnPunch" aria-label="Атака">👊</button>
     <button class="btn" id="btnJump" aria-label="Прыжок">⤒</button>
+    <button class="btn" id="btnEmotion" aria-label="Эмоции">😊</button>
+  </div>
+  <div id="emotionMenu" class="hidden">
+    <button type="button" class="weapon-slot" data-emotion="wave" aria-label="Помахать"><span>👋</span><small>Помахать</small></button>
+    <button type="button" class="weapon-slot" data-emotion="dance" aria-label="Танец"><span>🕺</span><small>Танец</small></button>
+    <button type="button" class="weapon-slot" data-emotion="cheer" aria-label="Радость"><span>🎉</span><small>Радость</small></button>
   </div>
   <div id="weaponMenu" class="hidden">
     <button type="button" class="weapon-slot" data-weapon="fist" aria-label="Кулак"><span>👊</span><small>Кулак</small></button>
@@ -1421,6 +1430,7 @@ return{group:g,torsoGroup:tg,headGroup:hg,torso,pelvis,waist,neck,legs,arms,base
 // VCO procedural GLB animation core — single source of truth.
 // These functions are copied VERBATIM into index.html (keep in sync!).
 
+
 /* --- bone name matching (Mixamo + "thigh.L_039"-style rigs) --- */
 function glbNormName(name){
   return String(name||'').toLowerCase()
@@ -1494,23 +1504,97 @@ function poseTo(b,ax,ay,az,k){
 }
 
 /* --- master pose: one call per frame --------------------------------- */
-/* st = {phase, amp, time, running, onGround, velY, armed, ak, aim, punch, driving} */
+/* st = {phase, amp, time, running, onGround, velY, armed, ak, aim, punch, driving,
+         speed, steer, emotion} */
 function animateGLBRig(rig,dt,st){
   if(!rig)return;
-  const k=1-Math.exp(-14*(dt||0.016));
-  const ph=st.phase||0,amp=st.amp||0,t=st.time||0;
+  dt=dt||0.016;
+  const k=1-Math.exp(-14*dt);
+  const ph=st.phase||0,amp=Math.max(0,Math.min(1.15,st.amp||0)),t=st.time||0;
   const running=!!st.running,armed=!!st.armed,ak=!!st.ak,aiming=!!st.aim;
-  const punch=st.punch||0;
-  const hit=punch>0?Math.sin(Math.min(1,punch*1.25)*Math.PI):0; // 0→1→0 удар
-  const s=Math.sin(ph);
-  const lean=0.05+amp*(running?0.15:0.09)+(aiming?0.06:0)+(hit*0.06);
+  const driving=!!st.driving,onGround=st.onGround!==false;
+  const steer=st.steer||0;
+  const ud=rig.userData||(rig.userData={});
+
+  /* ===== Эмоции (GCO 0.7.12 «Emotion Animations») ===== */
+  if(st.emotion&&onGround&&!driving){
+    if(ud._bobApplied){rig.model.position.y-=ud._bobApplied;ud._bobApplied=0;}
+    const e=String(st.emotion);
+    if(e==='wave'){
+      poseTo(rig.hip,0,0.08,0,k);
+      poseTo(rig.spine,-0.02,-0.12,0.05,k);
+      poseTo(rig.head,0.02,-0.18,0,k);
+      poseTo(rig.thighL,-0.05,0,0.02,k);poseTo(rig.thighR,0.05,0,-0.02,k);
+      poseTo(rig.shinL,0.08,0,0,k);poseTo(rig.shinR,0.06,0,0,k);
+      poseTo(rig.footL,0,0,0,k);poseTo(rig.footR,0,0,0,k);
+      poseTo(rig.upperArmR,-0.42,0,-2.45,k);          // рука вверх
+      poseTo(rig.forearmR,-0.35+Math.sin(t*7)*0.18,0,-0.55+Math.sin(t*7)*0.42,k); // приветствие
+      poseTo(rig.handR,0,0,Math.sin(t*7)*0.3,k);
+      poseTo(rig.upperArmL,-0.10,0,0.16,k);
+      poseTo(rig.forearmL,-0.32,0,0.12,k);
+      poseTo(rig.handL,0,0,0,k);
+      return;
+    }
+    if(e==='cheer'){
+      const b=Math.sin(t*4.2);
+      const bob=Math.abs(b)*0.05;rig.model.position.y+=bob;ud._bobApplied=bob;
+      poseTo(rig.hip,0,0,0,k);
+      poseTo(rig.spine,-0.06+b*0.03,0,0,k);
+      poseTo(rig.head,-0.18,0,0,k);
+      poseTo(rig.thighL,-0.12-0.10*Math.abs(b),0,0.05,k);poseTo(rig.thighR,-0.12-0.10*Math.abs(b),0,-0.05,k);
+      poseTo(rig.shinL,0.30+0.18*Math.abs(b),0,0,k);poseTo(rig.shinR,0.30+0.18*Math.abs(b),0,0,k);
+      poseTo(rig.footL,-0.12,0,0,k);poseTo(rig.footR,-0.12,0,0,k);
+      poseTo(rig.upperArmR,-0.25,0,-2.62-b*0.22,k);poseTo(rig.forearmR,-0.30,0,-0.42,k);
+      poseTo(rig.upperArmL,-0.25,0,2.62+b*0.22,k);poseTo(rig.forearmL,-0.30,0,0.42,k);
+      poseTo(rig.handR,0,0,0,k);poseTo(rig.handL,0,0,0,k);
+      return;
+    }
+    // dance (по умолчанию)
+    const b=t*5.4,b2=t*2.7;
+    const bob=Math.abs(Math.sin(b))*0.045;rig.model.position.y+=bob;ud._bobApplied=bob;
+    poseTo(rig.hip,0.04*Math.abs(Math.sin(b)),Math.sin(b2)*0.30,Math.sin(b2)*0.10,k);
+    poseTo(rig.spine,0.06+Math.abs(Math.sin(b))*0.06,-Math.sin(b2)*0.22,Math.sin(b2)*0.13,k);
+    poseTo(rig.head,-0.02,Math.sin(b2)*0.30,Math.sin(b2*1.3)*0.16,k);
+    poseTo(rig.thighL,-0.22-0.22*Math.sin(b),0,0.06,k);poseTo(rig.thighR,-0.22+0.22*Math.sin(b),0,-0.06,k);
+    poseTo(rig.shinL,0.52+0.26*Math.sin(b),0,0,k);poseTo(rig.shinR,0.52-0.26*Math.sin(b),0,0,k);
+    poseTo(rig.footL,-0.16,0,0,k);poseTo(rig.footR,-0.16,0,0,k);
+    poseTo(rig.upperArmR,-0.45,0,-1.35-Math.sin(b)*1.05,k);
+    poseTo(rig.forearmR,-1.25-Math.sin(b)*0.35,0,-0.45,k);
+    poseTo(rig.upperArmL,-0.45,0,1.35+Math.sin(b)*1.05,k);
+    poseTo(rig.forearmL,-1.25+Math.sin(b)*0.35,0,0.45,k);
+    poseTo(rig.handR,0,0,Math.sin(b)*0.2,k);poseTo(rig.handL,0,0,-Math.sin(b)*0.2,k);
+    return;
+  }
+
+  /* ===== Приземление: короткое амортизирующее приседание ===== */
+  if(onGround&&ud.vcoWasAir)ud.vcoLandT=0.24;
+  ud.vcoWasAir=!onGround;
+  let land=0;
+  if(ud.vcoLandT>0){ud.vcoLandT=Math.max(0,ud.vcoLandT-dt);land=ud.vcoLandT/0.24;}
+  const crouch=land*land;
+
+  /* ===== Шаг: асимметричный цикл (мах/опора), привязан к фазе ===== */
+  const phq=ph-0.22*Math.sin(2*ph);          // толчок короче маха — как у человека
+  const s=Math.sin(phq);
+  const legAmp=amp*(running?0.86:0.62);
+  const kneeLift=amp*(running?1.6:1.0);
+  const legPose=(phLeg,thigh,shin,foot)=>{
+    const sw=Math.sin(phLeg);
+    const bend=Math.pow(Math.max(0,Math.cos(phLeg*0.92)),2); // колено гнётся в махе, прямо в опоре
+    poseTo(thigh,-sw*legAmp-(running?0.10:0.04)-crouch*0.42,0,0,k);
+    poseTo(shin,0.13+bend*kneeLift+Math.max(0,-sw)*0.20+crouch*0.85,0,0,k);
+    poseTo(foot,0.16-0.62*bend-0.22*sw*legAmp-Math.max(0,-sw)*0.22-crouch*0.35,0,0,k);
+  };
+  const lean=0.05+amp*(running?0.17:0.09)+(aiming?0.06:0)+crouch*0.22;
+
+  /* ===== Корпус: таз вращается и покачивается, спина — в противоход ===== */
   const breath=Math.sin(t*1.8)*0.012;
-  // корпус
-  poseTo(rig.hip,0,s*0.03*amp,s*0.018*amp,k);
-  poseTo(rig.spine,lean+breath,-s*0.10*amp+(aiming?-0.10:0)+0.30*hit,0,k);
-  poseTo(rig.head,-lean*0.55+Math.sin(t*0.85)*0.02,s*0.06*amp,-0.12*hit,k);
-  // ноги
-  if(!st.onGround){
+  poseTo(rig.hip,crouch*0.55,s*0.075*amp,s*0.030*amp,k);
+  poseTo(rig.spine,lean+breath,-s*0.105*amp+(aiming?-0.10:0)+0.30*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0)+steer*0.10,s*0.022*amp,k);
+  poseTo(rig.head,-lean*0.55+Math.sin(t*0.85)*0.02,s*0.065*amp+(amp<0.06?Math.sin(t*0.31)*0.05:0),-0.12*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0),k);
+
+  /* ===== Ноги ===== */
+  if(!onGround){
     const up=st.velY>0;
     poseTo(rig.thighL,up?-0.75:-0.42,0,0,k);
     poseTo(rig.thighR,up?-0.55:-0.22,0,0,k);
@@ -1518,28 +1602,25 @@ function animateGLBRig(rig,dt,st){
     poseTo(rig.shinR,up?1.0:0.6,0,0,k);
     poseTo(rig.footL,-0.30,0,0,k);
     poseTo(rig.footR,-0.20,0,0,k);
-  }else if(st.driving){
+  }else if(driving){
     poseTo(rig.thighL,-1.05,0,0,k);poseTo(rig.thighR,-1.05,0,0,k);
     poseTo(rig.shinL,1.15,0,0,k);poseTo(rig.shinR,1.15,0,0,k);
     poseTo(rig.footL,-0.15,0,0,k);poseTo(rig.footR,-0.15,0,0,k);
   }else{
-    const legAmp=amp*(running?0.88:0.62);
-    const swL=s*legAmp,swR=-s*legAmp;
-    poseTo(rig.thighL,-swL,0,0,k);
-    poseTo(rig.thighR,-swR,0,0,k);
-    poseTo(rig.shinL,0.18+Math.max(0,-swL)*(running?1.35:1.15),0,0,k);
-    poseTo(rig.shinR,0.18+Math.max(0,-swR)*(running?1.35:1.15),0,0,k);
-    poseTo(rig.footL,-0.10-swL*0.5,0,0,k);
-    poseTo(rig.footR,-0.10-swR*0.5,0,0,k);
+    legPose(phq,rig.thighL,rig.shinL,rig.footL);
+    legPose(phq+Math.PI,rig.thighR,rig.shinR,rig.footR);
   }
-  // руки — базовые цели [x,y,z]
+
+  /* ===== Руки: мах В ПРОТИВОФАЗЕ ноге той же стороны ===== */
   let aUR,aFR,aUL,aFL;
-  if(!st.onGround){
+  const hit=Math.sin(Math.min(1,Math.max(0,st.punch||0)*1.25)*Math.PI);      // кросс правой (пик ~0.45)
+  const jab=Math.sin(Math.min(1,Math.max(0,(st.punch||0))/0.32)*Math.PI);    // джеб левой в начале
+  if(!onGround){
     aUR=[-1.15,0,-0.55];aFR=[-0.75,0,-0.35];
     aUL=[-1.15,0,0.55];aFL=[-0.75,0,0.35];
-  }else if(st.driving){
-    aUR=[-0.64,0.09,-0.56];aFR=[-0.87,0.05,-0.48];
-    aUL=[-0.64,-0.09,0.56];aFL=[-0.87,-0.05,0.48];
+  }else if(driving){
+    aUR=[-0.64+steer*0.10,0.09,-0.56+steer*0.24];aFR=[-0.87,0.05,-0.48+steer*0.16];
+    aUL=[-0.64-steer*0.10,-0.09,0.56+steer*0.24];aFL=[-0.87,-0.05,0.48+steer*0.16];
   }else if(armed&&ak){
     aUR=[-0.84,0.05,-0.63];aFR=[-0.59,0.10,-0.89];
     aUL=[-0.94,0.22,0.91];aFL=[-0.55,0.08,0.61];
@@ -1549,17 +1630,18 @@ function animateGLBRig(rig,dt,st){
   }else if(armed){ // пистолет опущен/в руке
     aUR=[-0.82,-0.08,-0.58];aFR=[-0.72,0.05,-0.66];
     const sw=amp*(running?0.5:0.3);
-    aUL=[-0.12-s*sw,0,0.28];aFL=[-0.38-Math.max(0,-s)*0.25*amp,0,0.28];
-  }else if(amp>0.05){ // бег без оружия
-    const sw=amp*(running?0.8:0.55);
-    aUR=[-0.35+s*sw,0,-0.42];aFR=[-0.35-Math.max(0,s)*0.30*amp,0,-0.30];
-    aUL=[-0.35-s*sw,0,0.42];aFL=[-0.35-Math.max(0,-s)*0.30*amp,0,0.30];
-  }else{ // idle
+    aUL=[-0.12+s*sw,0,0.28];aFL=[-0.38-Math.max(0,s)*0.25*amp,0,0.28];
+  }else if(amp>0.05){ // бег/ходьба без оружия — правая рука вперёд когда левая нога вперёд (s>0)
+    const sw=amp*(running?0.82:0.58);
+    const elbow=running?1.15:0.34;
+    aUR=[-0.35-s*sw,0,-0.42];aFR=[-elbow+Math.max(0,-s)*0.30*amp,0,-0.30];
+    aUL=[-0.35+s*sw,0,0.42];aFL=[-elbow+Math.max(0,s)*0.30*amp,0,0.30];
+  }else{ // idle: лёгкое дыхание и покачивание
     const sway=Math.sin(t*1.1)*0.035;
     aUR=[-0.12+sway,0,-0.28];aFR=[-0.38,0,-0.28];
     aUL=[-0.12-sway,0,0.28];aFL=[-0.38,0,0.28];
   }
-  // удар поверх позы правой руки
+  // удар поверх позы: джеб левой (начало), кросс правой (середина)
   if(hit>0){
     const mixTo=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
     aUR=mixTo(aUR,[-1.10,0,-0.85],hit);
@@ -1567,18 +1649,26 @@ function animateGLBRig(rig,dt,st){
     aUL=mixTo(aUL,[-0.45,0,0.75],hit*0.5);
     aFL=mixTo(aFL,[-0.9,0,0.5],hit*0.5);
   }
+  if(jab>0.02&&hit<0.05){
+    const mixTo=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
+    aUL=mixTo(aUL,[-1.05,0,0.80],jab);
+    aFL=mixTo(aFL,[-0.28,0,0.35],jab);
+    aUR=mixTo(aUR,[-0.55,0,-0.75],jab*0.55);
+    aFR=mixTo(aFR,[-0.95,0,-0.45],jab*0.55);
+  }
   poseTo(rig.upperArmR,aUR[0],aUR[1],aUR[2],k);
   poseTo(rig.forearmR,aFR[0],aFR[1],aFR[2],k);
   poseTo(rig.upperArmL,aUL[0],aUL[1],aUL[2],k);
   poseTo(rig.forearmL,aFL[0],aFL[1],aFL[2],k);
   poseTo(rig.handR,0,0,0,k);
   poseTo(rig.handL,0,0,0,k);
-  // лёгкое подпрыгивание при беге
-  if(rig._bobApplied){rig.model.position.y-=rig._bobApplied;rig._bobApplied=0;}
-  if(st.onGround&&amp>0.05){
-    const bob=Math.abs(Math.sin(ph))*0.03*amp*(running?1.6:1);
-    rig.model.position.y+=bob;rig._bobApplied=bob;
-  }
+
+  /* ===== Вертикальный боб + присед при приземлении (без накопления) ===== */
+  if(ud._bobApplied){rig.model.position.y-=ud._bobApplied;ud._bobApplied=0;}
+  let bob=0;
+  if(onGround&&amp>0.05)bob+=Math.abs(Math.sin(ph))*0.028*amp*(running?1.6:1);
+  if(crouch>0.01)bob-=crouch*0.16;
+  if(bob!==0){rig.model.position.y+=bob;ud._bobApplied=bob;}
 }
   // group.clone() throws on circular userData (playerRig) and breaks skinned meshes; clone safely.
   function clonePlayerForShop(){
@@ -1803,7 +1893,7 @@ function animateGLBRig(rig,dt,st){
   const signSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(signCanvas)}));signSprite.scale.set(3,0.75,1);signSprite.position.set(-30,3.2,-18);scene.add(signSprite);
 
   let shopReturnToMap=false,shopReturnToGame=false;
-  let joyVec={x:0,y:0},joyPointer=null,camYaw=0,camLookY=null,lookPointer=null,lastPointerX=0,carInput={gas:false,back:false,left:false,right:false},keys={},carSpeed=0,carSteerAngle=0,carRoll=0,carPitch=0,carBounceY=0,playerVelocity=new THREE.Vector3(),velY=0,onGround=true,jumpState=0,punchTimer=0,punchCooldown=0,weaponCooldown=0,aimTimer=0,walkTime=0,walkAmount=0,loadProgress=0,stillTime=0,mapOpen=false,settingsReturn='menu',weaponMenuOpen=false,shootFlashTimer=0,muzzleFlash=null,isFiring=false,tracers=[],recoilPitch=0,playerHealth=100,wantedLevel=0,wantedTimer=0,arrestProgress=0,isArrested=false,carCalling=false,carCallTimer=0,jobMarker=null,jobStage=null,jobPassenger=null;
+  let joyVec={x:0,y:0},joyPointer=null,camYaw=0,camLookY=null,lookPointer=null,lastPointerX=0,carInput={gas:false,back:false,left:false,right:false},keys={},carSpeed=0,carSteerAngle=0,carRoll=0,carPitch=0,carBounceY=0,playerVelocity=new THREE.Vector3(),velY=0,onGround=true,jumpState=0,punchTimer=0,punchCooldown=0,weaponCooldown=0,aimTimer=0,walkTime=0,walkAmount=0,loadProgress=0,stillTime=0,currentEmotion=null,emotionTimer=0,mapOpen=false,settingsReturn='menu',weaponMenuOpen=false,shootFlashTimer=0,muzzleFlash=null,isFiring=false,tracers=[],recoilPitch=0,playerHealth=100,wantedLevel=0,wantedTimer=0,arrestProgress=0,isArrested=false,carCalling=false,carCallTimer=0,jobMarker=null,jobStage=null,jobPassenger=null;
   let spreadHeat=0,recoilYaw=0,recoilRoll=0,flashSprite=null,decals=[];
   let jobKind='taxi',jobTimer=0,jobLegDist=0;
   let inCar=false; // состояние посадки в автомобиль
@@ -1957,14 +2047,14 @@ function playSound(n){
   window.triggerArrest=function(){if(isArrested)return;isArrested=true;wantedLevel=0;window.updateUI();const a=el('arrestScreen');a.classList.remove('hidden');a.classList.add('show');setTimeout(()=>{a.classList.remove('show');a.classList.add('hidden');if(inCar)window.exitCar();player.position.set(25,0,40);playerVelocity.set(0,0,0);isArrested=false;arrestProgress=0;window.removeAllPolice();carCalling=false;carCallTimer=0;showAlert('Вы арестованы и доставлены в участок.');playerHealth=maxPlayerHealth;window.updateHealthUI()},3000)};
   window.spawnPoliceCar=function(d=40){if(policeUnits.filter(p=>p.type==='car').length>=2)return;const a=Math.random()*Math.PI*2;let sx=Math.max(-230,Math.min(230,player.position.x+Math.cos(a)*d)),sz=Math.max(-230,Math.min(230,player.position.z+Math.sin(a)*d));const p=createCarModel('police',0x1a2a4a);p.group.position.set(sx,0,sz);scene.add(p.group);const c1=buildHuman(0x1a2a4a,0x111111,0xd0a080,true),c2=buildHuman(0x1a2a4a,0x111111,0xd0a080,true);replaceHumanWithGLB(c1,'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/humon.police.glb');replaceHumanWithGLB(c2,'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/humon.police.glb');const w1=createPistolModel();w1.position.set(0,-0.38,0.05);w1.rotation.x=Math.PI/2;c1.arms.R.elbow.add(w1);const w2=createPistolModel();w2.position.set(0,-0.38,0.05);w2.rotation.x=Math.PI/2;c2.arms.R.elbow.add(w2);policeUnits.push({type:'car',mesh:p.group,carObj:p,state:'driving',speed:15+wantedLevel*2,exitTimer:0,cops:[{model:c1,group:c1.group,offset:new THREE.Vector3(-1.5,0,0),alive:true},{model:c2,group:c2.group,offset:new THREE.Vector3(1.5,0,0),alive:true}]})};
   window.spawnCopOnFoot=function(){if(policeUnits.filter(p=>p.type==='cop').length>=5)return;const a=Math.random()*Math.PI*2;let sx=Math.max(-230,Math.min(230,player.position.x+Math.cos(a)*30)),sz=Math.max(-230,Math.min(230,player.position.z+Math.sin(a)*30));const cm=buildHuman(0x1a2a4a,0x111111,0xd0a080,true);replaceHumanWithGLB(cm,'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/humon.police.glb');cm.group.position.set(sx,0,sz);scene.add(cm.group);const w=createPistolModel();w.position.set(0,-0.38,0.05);w.rotation.x=Math.PI/2;cm.arms.R.elbow.add(w);policeUnits.push({type:'cop',mesh:cm.group,model:cm,state:'chasing',shootTimer:0,hasGun:wantedLevel>=1,health:100})};
-  window.updatePolice=function(dt){if(gameState!==State.PLAYING||isArrested)return;if(wantedLevel>0){wantedTimer-=dt;if(wantedTimer<=0){if(wantedLevel>=2)window.spawnPoliceCar(40);else if(wantedLevel===1&&Math.random()>0.5)window.spawnCopOnFoot();if(wantedLevel>=3)window.spawnCopOnFoot();wantedTimer=Math.max(2,8-wantedLevel)}}let closest=Infinity;for(let i=policeUnits.length-1;i>=0;i--){const u=policeUnits[i];if(u.type==='car'){const d=u.mesh.position.distanceTo(player.position);if(u.state==='driving'){const dir=new THREE.Vector3().subVectors(player.position,u.mesh.position).normalize();u.mesh.position.addScaledVector(dir,u.speed*dt);u.mesh.rotation.y=lerpAngle(u.mesh.rotation.y,Math.atan2(dir.x,dir.z),1-Math.exp(-5*dt));const rl=u.mesh.getObjectByName('redL'),bl=u.mesh.getObjectByName('blueL');if(rl&&bl){const f=Math.sin(Date.now()*0.01)>0;rl.material.emissive.setHex(f?0xaa0000:0x000000);bl.material.emissive.setHex(f?0x000000:0x0000aa)}if(d<15){u.state='exiting';u.exitTimer=0}if(d>100){disposeObj3D(u.mesh);scene.remove(u.mesh);u.cops.forEach(c=>{if(c.group.parent){disposeObj3D(c.group);scene.remove(c.group)}});policeUnits.splice(i,1);continue}}else if(u.state==='exiting'){u.exitTimer+=dt;if(u.exitTimer>0.8){u.cops.forEach(c=>{if(c.alive&&!c.group.parent){c.group.position.copy(u.mesh.position).add(c.offset);c.group.position.y=0;scene.add(c.group);policeUnits.push({type:'cop',mesh:c.group,model:c.model,state:'chasing',shootTimer:0,hasGun:true,health:100})}});disposeObj3D(u.mesh);disposeObj3D(u.mesh);scene.remove(u.mesh);policeUnits.splice(i,1)}}}else if(u.type==='cop'){const d=u.mesh.position.distanceTo(player.position);if(d<closest)closest=d;if(d>100){disposeObj3D(u.mesh);scene.remove(u.mesh);policeUnits.splice(i,1);continue}if(u.state==='chasing'&&d>2.0){const dir=new THREE.Vector3().subVectors(player.position,u.mesh.position).normalize();u.mesh.position.addScaledVector(dir,6*dt);u.mesh.rotation.y=lerpAngle(u.mesh.rotation.y,Math.atan2(dir.x,dir.z),1-Math.exp(-10*dt));if(u.model&&u.model.group.userData.npcRig){u.walkPhase=(u.walkPhase||0)+dt*9;animateGLBRig(u.model.group.userData.npcRig,dt,{phase:u.walkPhase,amp:0.85,time:Date.now()*0.001,running:false,onGround:true,velY:0,armed:!!u.hasGun,ak:false,aim:d<25&&!inCar&&u.hasGun,punch:0,driving:false})}else if(u.model){u.model.legs.L.hip.rotation.x=Math.sin(Date.now()*0.01)*0.5;u.model.legs.R.hip.rotation.x=-Math.sin(Date.now()*0.01)*0.5;u.model.arms.L.shoulder.rotation.x=Math.sin(Date.now()*0.01)*0.5;u.model.arms.R.shoulder.rotation.x=-Math.sin(Date.now()*0.01)*0.5}}if(d<25&&!inCar&&u.hasGun){u.shootTimer-=dt;if(u.shootTimer<=0){u.shootTimer=1.2;const dir=new THREE.Vector3().subVectors(player.position,u.mesh.position).normalize();window.spawnBullet(u.mesh.position.clone().add(new THREE.Vector3(0,1.5,0)),dir,60,true)}}if(!inCar&&d<2.2)u.state='arresting';else if(d>2.8)u.state='chasing'}}if(closest<2.5&&!inCar){const sp=Math.hypot(playerVelocity.x,playerVelocity.z);if(sp<0.8){arrestProgress+=dt;if(arrestProgress>=5)window.triggerArrest()}else arrestProgress=0}else arrestProgress=0};
+  window.updatePolice=function(dt){if(gameState!==State.PLAYING||isArrested)return;if(wantedLevel>0){wantedTimer-=dt;if(wantedTimer<=0){if(wantedLevel>=2)window.spawnPoliceCar(40);else if(wantedLevel===1&&Math.random()>0.5)window.spawnCopOnFoot();if(wantedLevel>=3)window.spawnCopOnFoot();wantedTimer=Math.max(2,8-wantedLevel)}}let closest=Infinity;for(let i=policeUnits.length-1;i>=0;i--){const u=policeUnits[i];if(u.type==='car'){const d=u.mesh.position.distanceTo(player.position);if(u.state==='driving'){const dir=new THREE.Vector3().subVectors(player.position,u.mesh.position).normalize();u.mesh.position.addScaledVector(dir,u.speed*dt);u.mesh.rotation.y=lerpAngle(u.mesh.rotation.y,Math.atan2(dir.x,dir.z),1-Math.exp(-5*dt));const rl=u.mesh.getObjectByName('redL'),bl=u.mesh.getObjectByName('blueL');if(rl&&bl){const f=Math.sin(Date.now()*0.01)>0;rl.material.emissive.setHex(f?0xaa0000:0x000000);bl.material.emissive.setHex(f?0x000000:0x0000aa)}if(d<15){u.state='exiting';u.exitTimer=0}if(d>100){disposeObj3D(u.mesh);scene.remove(u.mesh);u.cops.forEach(c=>{if(c.group.parent){disposeObj3D(c.group);scene.remove(c.group)}});policeUnits.splice(i,1);continue}}else if(u.state==='exiting'){u.exitTimer+=dt;if(u.exitTimer>0.8){u.cops.forEach(c=>{if(c.alive&&!c.group.parent){c.group.position.copy(u.mesh.position).add(c.offset);c.group.position.y=0;scene.add(c.group);policeUnits.push({type:'cop',mesh:c.group,model:c.model,state:'chasing',shootTimer:0,hasGun:true,health:100})}});disposeObj3D(u.mesh);disposeObj3D(u.mesh);scene.remove(u.mesh);policeUnits.splice(i,1)}}}else if(u.type==='cop'){const d=u.mesh.position.distanceTo(player.position);if(d<closest)closest=d;if(d>100){disposeObj3D(u.mesh);scene.remove(u.mesh);policeUnits.splice(i,1);continue}if(u.state==='chasing'&&d>2.0){const dir=new THREE.Vector3().subVectors(player.position,u.mesh.position).normalize();u.mesh.position.addScaledVector(dir,6*dt);u.mesh.rotation.y=lerpAngle(u.mesh.rotation.y,Math.atan2(dir.x,dir.z),1-Math.exp(-10*dt));if(u.model&&u.model.group.userData.npcRig){u.walkPhase=(u.walkPhase||0)+dt*14.2;animateGLBRig(u.model.group.userData.npcRig,dt,{phase:u.walkPhase,amp:0.85,time:Date.now()*0.001,running:false,onGround:true,velY:0,armed:!!u.hasGun,ak:false,aim:d<25&&!inCar&&u.hasGun,punch:0,driving:false})}else if(u.model){u.model.legs.L.hip.rotation.x=Math.sin(Date.now()*0.01)*0.5;u.model.legs.R.hip.rotation.x=-Math.sin(Date.now()*0.01)*0.5;u.model.arms.L.shoulder.rotation.x=Math.sin(Date.now()*0.01)*0.5;u.model.arms.R.shoulder.rotation.x=-Math.sin(Date.now()*0.01)*0.5}}if(d<25&&!inCar&&u.hasGun){u.shootTimer-=dt;if(u.shootTimer<=0){u.shootTimer=1.2;const dir=new THREE.Vector3().subVectors(player.position,u.mesh.position).normalize();window.spawnBullet(u.mesh.position.clone().add(new THREE.Vector3(0,1.5,0)),dir,60,true)}}if(!inCar&&d<2.2)u.state='arresting';else if(d>2.8)u.state='chasing'}}if(closest<2.5&&!inCar){const sp=Math.hypot(playerVelocity.x,playerVelocity.z);if(sp<0.8){arrestProgress+=dt;if(arrestProgress>=5)window.triggerArrest()}else arrestProgress=0}else arrestProgress=0};
 
   function updateJoy(e){const r=el('joy').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width/2,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}el('knob').style.transform=`translate(${dx}px, ${dy}px)`;joyVec.x=dx/max;joyVec.y=-dy/max}
   el('joy').addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;el('joy').setPointerCapture(e.pointerId);el('joy').classList.add('active');updateJoy(e)});el('joy').addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e)});const resetJoy=e=>{if(e.pointerId!==joyPointer)return;joyPointer=null;joyVec.x=0;joyVec.y=0;el('knob').style.transform='translate(0,0)';el('joy').classList.remove('active')};el('joy').addEventListener('pointerup',resetJoy);el('joy').addEventListener('pointercancel',resetJoy);
   renderer.domElement.addEventListener('pointerdown',e=>{if(gameState!==State.PLAYING||mapOpen)return;lookPointer=e.pointerId;lastPointerX=e.clientX;try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;camYaw-=(e.clientX-lastPointerX)*0.006;lastPointerX=e.clientX});const endLook=e=>{if(e.pointerId===lookPointer)lookPointer=null};renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
   document.addEventListener('pointerdown',e=>{if(weaponMenuOpen&&!e.target.closest('#weaponMenu')&&!e.target.closest('#btnWeapon')&&!e.target.closest('#btnPunch')){el('weaponMenu').classList.add('hidden');weaponMenuOpen=false}},true);document.addEventListener('pointerup',()=>{isFiring=false});document.addEventListener('pointercancel',()=>{isFiring=false});
   [['btnGas','gas'],['btnBrake','back'],['btnSteerLeft','left'],['btnSteerRight','right'],['btnDrift','drift']].forEach(([id,key])=>{const btn=el(id);if(!btn)return;const release=()=>{carInput[key]=false};btn.addEventListener('pointerdown',e=>{e.preventDefault();if(!inCar||gameState!==State.PLAYING)return;carInput[key]=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}});btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',release)});
-  window.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')&&e.target.offsetWidth>0)return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code))e.preventDefault();if(gameState!==State.PLAYING||mapOpen)return;if(e.code==='Space'){e.preventDefault();if(inCar)carInput.drift=true;else window.doJump()}if(e.code==='KeyF'){isFiring=true;window.doAttack()}if(e.code==='KeyR')window.reloadWeapon();if(e.code==='KeyE'){if(inCar)window.exitCar();else window.tryEnterCar()}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')isFiring=false;if(e.code==='Space')carInput.drift=false});window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')&&e.target.offsetWidth>0)return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code))e.preventDefault();if(gameState!==State.PLAYING||mapOpen)return;if(e.code==='Space'){e.preventDefault();if(inCar)carInput.drift=true;else window.doJump()}if(e.code==='KeyF'){isFiring=true;window.doAttack()}if(e.code==='KeyR')window.reloadWeapon();if(e.code==='Digit1')window.playEmotion('wave');if(e.code==='Digit2')window.playEmotion('dance');if(e.code==='Digit3')window.playEmotion('cheer');if(e.code==='KeyE'){if(inCar)window.exitCar();else window.tryEnterCar()}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')isFiring=false;if(e.code==='Space')carInput.drift=false});window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('contextmenu',e=>e.preventDefault());
   function toggleWeaponMenu(){
     if(gameState!==State.PLAYING||inCar)return;
     const menu=el('weaponMenu');
@@ -1973,6 +2063,10 @@ function playSound(n){
     if(weaponMenuOpen)updateWeaponWheel();
   }
   el('btnWeapon').addEventListener('click',toggleWeaponMenu);
+  function toggleEmotionMenu(){if(gameState!==State.PLAYING||inCar)return;const m=el('emotionMenu');m.classList.toggle('hidden')}
+  window.playEmotion=function(kind){if(gameState!==State.PLAYING||inCar)return;currentEmotion=kind;emotionTimer=5.2;el('emotionMenu').classList.add('hidden');showAlert(kind==='dance'?'🕺 Танец!':kind==='wave'?'👋 Вы машете':'🎉 Ура!',1400)};
+  el('btnEmotion').addEventListener('click',toggleEmotionMenu);
+  el('emotionMenu').querySelectorAll('[data-emotion]').forEach(b=>b.addEventListener('click',()=>window.playEmotion(b.getAttribute('data-emotion'))));
   el('ammoDisplay').addEventListener('click',toggleWeaponMenu);el('btnPunch').addEventListener('pointerdown',e=>{e.preventDefault();isFiring=true;window.doAttack()});el('btnReload').addEventListener('click',()=>window.reloadWeapon());el('btnJump').addEventListener('pointerdown',e=>{e.preventDefault();window.doJump()});el('btnEnterCar').addEventListener('click',()=>window.tryEnterCar());el('btnExitCar').addEventListener('click',()=>window.exitCar());el('btnJob').addEventListener('click',()=>window.startJob());
 
   window.startJob=function(){
@@ -2218,7 +2312,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
   window.exitCar=function(){if(!inCar||!carData||!carData.group)return;const ex=carData;inCar=false;playerModel.group.visible=true;const s=2.5,sx=Math.cos(carData.group.rotation.y)*s,sz=-Math.sin(carData.group.rotation.y)*s;player.position.set(carData.group.position.x+sx,0,carData.group.position.z+sz);playerVelocity.set(0,0,0);velY=0;onGround=true;resolveCollision(player.position,0.5);carSpeed=0;for(const k in carInput)carInput[k]=false;if(ex!==personalCarData)carData=personalCarData;setFootControls(true);el('carControls').classList.add('hidden');el('btnEnterCar').classList.add('hidden');window.updateJob(0);window.savePlayerData()};
   window.callVehicle=function(){if(carCalling){showAlert('Машина уже в пути!');return}if(inCar){showAlert('Сначала выйдите из машины!');return}carCalling=true;carCallTimer=3;mapOpen=false;el('fullMap').classList.add('hidden');showAlert('Вызов транспорта... 3 сек.')};
   window.processCarCall=function(dt){if(gameState!==State.PLAYING||!carCalling)return;carCallTimer-=dt;if(carCallTimer<=0){carCalling=false;let closest=Infinity,bestX=player.position.x,bestZ=player.position.z;for(const rx of [-200,-150,-100,-50,0,50,100,150,200]){const d=Math.abs(player.position.x-rx);if(d<closest){closest=d;bestX=rx;bestZ=player.position.z}}for(const rz of [-200,-150,-100,-50,0,50,100,150,200]){const d=Math.abs(player.position.z-rz);if(d<closest){closest=d;bestX=player.position.x;bestZ=rz}}const spx=bestX+(Math.random()>0.5?3:-3),spz=bestZ+(Math.random()>0.5?3:-3);respawnPersonalCar(equipped.vehicle||'default',spx,spz,Math.random()*Math.PI*2);window.savePlayerData();showAlert('Транспорт доставлен!')}};
-  window.updatePlayer=function(dt){if(gameState!==State.PLAYING)return;{const chEl=el('crosshair');chEl.style.display=(equipped.weapon&&!mapOpen&&!inCar)?'block':'none';if(chEl.style.display!=='none'){const mfac=Math.min(1,Math.hypot(playerVelocity.x,playerVelocity.z)/8);chEl.style.transform='translate(-50%,-50%) scale('+(1+spreadHeat*1.1+mfac*0.55).toFixed(3)+')'}}let ix=joyVec.x,iz=joyVec.y,kx=0,kz=0;if(keys['KeyW']||keys['ArrowUp'])kz+=1;if(keys['KeyS']||keys['ArrowDown'])kz-=1;if(keys['KeyA']||keys['ArrowLeft'])kx-=1;if(keys['KeyD']||keys['ArrowRight'])kx+=1;if(kx||kz){ix=kx;iz=kz}const mag=Math.min(1,Math.hypot(ix,iz));if(mag>0.1){const dx=Math.sin(camYaw),dz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);let wx=dx*iz+rx*ix,wz=dz*iz+rz*ix;const wl=Math.hypot(wx,wz);if(wl>0.001){wx/=wl;wz/=wl}const sp=(cheats.superSpeed?14:7.0)*mag;const accelK=onGround?15:5.5;playerVelocity.x+=(wx*sp-playerVelocity.x)*(1-Math.exp(-accelK*dt));playerVelocity.z+=(wz*sp-playerVelocity.z)*(1-Math.exp(-accelK*dt));walkTime+=dt*12*mag;walkAmount=Math.min(1,walkAmount+dt*8)}else{playerVelocity.x*=Math.exp(-15*dt);playerVelocity.z*=Math.exp(-15*dt);walkAmount=Math.max(0,walkAmount-dt*8)}const horizontalSpeed=Math.hypot(playerVelocity.x,playerVelocity.z);if(horizontalSpeed>0.22&&aimTimer<=0){const moveYaw=Math.atan2(playerVelocity.x,playerVelocity.z);player.rotation.y=lerpAngle(player.rotation.y,moveYaw,1-Math.exp(-18*dt))}if(isFiring&&equipped.weapon)window.doAttack();if(aimTimer>0){aimTimer-=dt;player.rotation.y=lerpAngle(player.rotation.y,camYaw,1-Math.exp(-25*dt))}player.position.x+=playerVelocity.x*dt;player.position.z+=playerVelocity.z*dt;velY-=25*dt;player.position.y+=velY*dt;if(player.position.y<=0){if(!onGround){recoilPitch-=Math.min(0.045,Math.max(0,-velY)*0.0055);if(-velY>13)playSound('boom')}player.position.y=0;velY=0;if(!onGround)jumpState=2;onGround=true}else onGround=false;player.position.x=Math.max(-235,Math.min(235,player.position.x));player.position.z=Math.max(-235,Math.min(235,player.position.z));resolveCollision(player.position,0.5);const playerRig=playerModel.group.userData.playerRig;if(playerRig&&playerRig.mixer&&playerRig.hasAnimations){playerRig.mixer.update(dt);const speed=Math.hypot(playerVelocity.x,playerVelocity.z);const moving=speed>0.28;const running=speed>5.4;const names=Object.keys(playerRig.actions);const idle=names.find(k=>/idle|standing|stand|wait|breath/.test(k));const walk=names.find(k=>/walk|walking|move|locomotion/.test(k));const run=names.find(k=>/run|running|sprint|jog/.test(k));const wanted=running?(run||walk||idle):(moving?(walk||run||idle):(idle||walk||run))||names[0];const next=playerRig.actions[wanted];if(next){next.timeScale=running?1.08:(moving?0.92:1);if(next!==playerRig.activeAction){next.reset().fadeIn(.22).play();if(playerRig.activeAction)playerRig.activeAction.fadeOut(.22);playerRig.activeAction=next;}} }else if(playerRig&&playerRig.animRig){
+  window.updatePlayer=function(dt){if(gameState!==State.PLAYING)return;{const chEl=el('crosshair');chEl.style.display=(equipped.weapon&&!mapOpen&&!inCar)?'block':'none';if(chEl.style.display!=='none'){const mfac=Math.min(1,Math.hypot(playerVelocity.x,playerVelocity.z)/8);chEl.style.transform='translate(-50%,-50%) scale('+(1+spreadHeat*1.1+mfac*0.55).toFixed(3)+')'}}let ix=joyVec.x,iz=joyVec.y,kx=0,kz=0;if(keys['KeyW']||keys['ArrowUp'])kz+=1;if(keys['KeyS']||keys['ArrowDown'])kz-=1;if(keys['KeyA']||keys['ArrowLeft'])kx-=1;if(keys['KeyD']||keys['ArrowRight'])kx+=1;if(kx||kz){ix=kx;iz=kz}const mag=Math.min(1,Math.hypot(ix,iz));if(mag>0.1){const dx=Math.sin(camYaw),dz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);let wx=dx*iz+rx*ix,wz=dz*iz+rz*ix;const wl=Math.hypot(wx,wz);if(wl>0.001){wx/=wl;wz/=wl}const sp=(cheats.superSpeed?14:7.0)*mag;const accelK=onGround?15:5.5;playerVelocity.x+=(wx*sp-playerVelocity.x)*(1-Math.exp(-accelK*dt));playerVelocity.z+=(wz*sp-playerVelocity.z)*(1-Math.exp(-accelK*dt));walkTime+=dt*(6.2+sp*1.55);walkAmount=Math.min(1,walkAmount+dt*8)}else{playerVelocity.x*=Math.exp(-15*dt);playerVelocity.z*=Math.exp(-15*dt);walkAmount=Math.max(0,walkAmount-dt*8)}const horizontalSpeed=Math.hypot(playerVelocity.x,playerVelocity.z);if(horizontalSpeed>0.22&&aimTimer<=0){const moveYaw=Math.atan2(playerVelocity.x,playerVelocity.z);player.rotation.y=lerpAngle(player.rotation.y,moveYaw,1-Math.exp(-18*dt))}if(isFiring&&equipped.weapon)window.doAttack();if(aimTimer>0){aimTimer-=dt;player.rotation.y=lerpAngle(player.rotation.y,camYaw,1-Math.exp(-25*dt))}player.position.x+=playerVelocity.x*dt;player.position.z+=playerVelocity.z*dt;velY-=25*dt;player.position.y+=velY*dt;if(player.position.y<=0){if(!onGround){recoilPitch-=Math.min(0.045,Math.max(0,-velY)*0.0055);if(-velY>13)playSound('boom')}player.position.y=0;velY=0;if(!onGround)jumpState=2;onGround=true}else onGround=false;player.position.x=Math.max(-235,Math.min(235,player.position.x));player.position.z=Math.max(-235,Math.min(235,player.position.z));resolveCollision(player.position,0.5);const playerRig=playerModel.group.userData.playerRig;if(playerRig&&playerRig.mixer&&playerRig.hasAnimations){playerRig.mixer.update(dt);const speed=Math.hypot(playerVelocity.x,playerVelocity.z);const moving=speed>0.28;const running=speed>5.4;const names=Object.keys(playerRig.actions);const idle=names.find(k=>/idle|standing|stand|wait|breath/.test(k));const walk=names.find(k=>/walk|walking|move|locomotion/.test(k));const run=names.find(k=>/run|running|sprint|jog/.test(k));const wanted=running?(run||walk||idle):(moving?(walk||run||idle):(idle||walk||run))||names[0];const next=playerRig.actions[wanted];if(next){next.timeScale=running?1.08:(moving?0.92:1);if(next!==playerRig.activeAction){next.reset().fadeIn(.22).play();if(playerRig.activeAction)playerRig.activeAction.fadeOut(.22);playerRig.activeAction=next;}} }else if(playerRig&&playerRig.animRig){
       // Процедурная анимация GLB-скелета (Mixamo / thigh.L_039-style кости).
       animateGLBRig(playerRig.animRig,dt,{
         phase:walkTime,amp:walkAmount,time:performance.now()*0.001,
@@ -2227,9 +2321,11 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
         ak:equipped.weapon==='ak47',
         aim:!!playerModel.weaponGroup&&(isFiring||aimTimer>0),
         punch:punchTimer>0?1-punchTimer/PUNCH_DUR:0,
-        driving:inCar
+        driving:inCar,
+        speed:horizontalSpeed,steer:inCar?carSteerAngle:0,
+        emotion:(emotionTimer>0&&!inCar&&horizontalSpeed<0.8)?currentEmotion:null
       });
-    }else{animatePlayer(playerModel,dt)}if(punchTimer>0){punchTimer-=dt;const t=1-Math.max(0,punchTimer)/PUNCH_DUR;playerModel.arms.R.shoulder.rotation.x=-Math.sin(t*Math.PI)*2.0}if(punchCooldown>0)punchCooldown-=dt;if(weaponCooldown>0)weaponCooldown-=dt;if(playerModel.weaponGroup){const wg=playerModel.weaponGroup;const bz=(typeof wg.userData.baseZ==='number')?wg.userData.baseZ:0.05;wg.position.z+=(bz-wg.position.z)*(1-Math.exp(-25*dt))}if(muzzleFlash){if(shootFlashTimer>0){shootFlashTimer-=dt;muzzleFlash.intensity*=0.6}else muzzleFlash.intensity=0}playerModel.group.visible=!cheats.invisibility};
+    }else{animatePlayer(playerModel,dt)}if(punchTimer>0){punchTimer-=dt;const t=1-Math.max(0,punchTimer)/PUNCH_DUR;playerModel.arms.R.shoulder.rotation.x=-Math.sin(t*Math.PI)*2.0}if(emotionTimer>0){emotionTimer-=dt;if(emotionTimer<=0||Math.hypot(playerVelocity.x,playerVelocity.z)>0.8){emotionTimer=0;currentEmotion=null}}if(punchCooldown>0)punchCooldown-=dt;if(weaponCooldown>0)weaponCooldown-=dt;if(playerModel.weaponGroup){const wg=playerModel.weaponGroup;const bz=(typeof wg.userData.baseZ==='number')?wg.userData.baseZ:0.05;wg.position.z+=(bz-wg.position.z)*(1-Math.exp(-25*dt))}if(muzzleFlash){if(shootFlashTimer>0){shootFlashTimer-=dt;muzzleFlash.intensity*=0.6}else muzzleFlash.intensity=0}playerModel.group.visible=!cheats.invisibility};
   function animatePlayer(model,dt){const amt=walkAmount,hw=!!model.weaponGroup,lf=1-Math.exp(-15*dt);const breath=Math.sin(Date.now()*0.003)*0.005;const targetY=0.9+(amt>0.05?Math.abs(Math.sin(walkTime*2))*0.02*amt:breath);model.torsoGroup.position.y+=(targetY-model.torsoGroup.position.y)*lf;model.torsoGroup.rotation.x+=(amt*0.1-model.torsoGroup.rotation.x)*lf;if(!onGround){model.legs.L.hip.rotation.x+=(-0.6-model.legs.L.hip.rotation.x)*lf;model.legs.R.hip.rotation.x+=(-0.4-model.legs.R.hip.rotation.x)*lf;model.legs.L.knee.rotation.x+=(1.2-model.legs.L.knee.rotation.x)*lf;model.legs.R.knee.rotation.x+=(0.8-model.legs.R.knee.rotation.x)*lf;if(hw){model.arms.R.shoulder.rotation.x+=(-1.0-model.arms.R.shoulder.rotation.x)*lf;model.arms.L.shoulder.rotation.x+=(-1.0-model.arms.L.shoulder.rotation.x)*lf}else{model.arms.L.shoulder.rotation.x+=(-1.5-model.arms.L.shoulder.rotation.x)*lf;model.arms.R.shoulder.rotation.x+=(-1.5-model.arms.R.shoulder.rotation.x)*lf}return}if(jumpState===2&&Math.abs(velY)<0.1){model.legs.L.knee.rotation.x+=(0.5-model.legs.L.knee.rotation.x)*lf;model.legs.R.knee.rotation.x+=(0.5-model.legs.R.knee.rotation.x)*lf;model.torsoGroup.position.y-=0.1;jumpState=0}if(amt<0.05){for(const s of ['L','R']){model.legs[s].hip.rotation.x+=(0-model.legs[s].hip.rotation.x)*lf;model.legs[s].knee.rotation.x+=(0-model.legs[s].knee.rotation.x)*lf}if(hw){model.arms.R.shoulder.rotation.x+=(-1.3-model.arms.R.shoulder.rotation.x)*lf;model.arms.R.shoulder.rotation.z+=(0-model.arms.R.shoulder.rotation.z)*lf;model.arms.R.elbow.rotation.x+=(-0.1-model.arms.R.elbow.rotation.x)*lf;model.arms.L.shoulder.rotation.x+=(-1.25-model.arms.L.shoulder.rotation.x)*lf;model.arms.L.shoulder.rotation.z+=(0.6-model.arms.L.shoulder.rotation.z)*lf;model.arms.L.elbow.rotation.x+=(-0.6-model.arms.L.elbow.rotation.x)*lf}else{for(const s of ['L','R']){model.arms[s].shoulder.rotation.x+=(0-model.arms[s].shoulder.rotation.x)*lf;model.arms[s].elbow.rotation.x+=(0-model.arms[s].elbow.rotation.x)*lf}}return}const s=Math.sin(walkTime),sR=Math.sin(walkTime+Math.PI);model.legs.L.hip.rotation.x+=(s*0.7*amt-model.legs.L.hip.rotation.x)*lf;model.legs.R.hip.rotation.x+=(sR*0.7*amt-model.legs.R.hip.rotation.x)*lf;model.legs.L.knee.rotation.x+=(-Math.max(0,-s)*1.2*amt-model.legs.L.knee.rotation.x)*lf;model.legs.R.knee.rotation.x+=(-Math.max(0,-sR)*1.2*amt-model.legs.R.knee.rotation.x)*lf;if(hw){model.arms.R.shoulder.rotation.x+=(-1.3-model.arms.R.shoulder.rotation.x)*lf;model.arms.R.elbow.rotation.x+=(-0.1-model.arms.R.elbow.rotation.x)*lf;model.arms.L.shoulder.rotation.x+=(-1.25-model.arms.L.shoulder.rotation.x)*lf;model.arms.L.shoulder.rotation.z+=(0.6-model.arms.L.shoulder.rotation.z)*lf;model.arms.L.elbow.rotation.x+=(-0.6-model.arms.L.elbow.rotation.x)*lf}else{model.arms.L.shoulder.rotation.x+=(-s*0.6*amt-model.arms.L.shoulder.rotation.x)*lf;model.arms.R.shoulder.rotation.x+=(-sR*0.6*amt-model.arms.R.shoulder.rotation.x)*lf;model.arms.L.elbow.rotation.x+=(-0.2-Math.max(0,s)*0.3*amt-model.arms.L.elbow.rotation.x)*lf;model.arms.R.elbow.rotation.x+=(-0.2-Math.max(0,sR)*0.3*amt-model.arms.R.elbow.rotation.x)*lf}model.torsoGroup.rotation.z+=(s*0.04*amt-model.torsoGroup.rotation.z)*lf}
   window.updateCar=function(dt){
     if(gameState!==State.PLAYING||!carData||!carData.group)return;
