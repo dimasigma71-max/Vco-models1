@@ -148,7 +148,7 @@ export function animateGLBRig(rig,dt,st){
   const phq=ph-0.22*Math.sin(2*ph);          // толчок короче маха — как у человека
   const s=Math.sin(phq);
   const legAmp=amp*(running?0.86:0.62);
-  const kneeLift=amp*(running?1.6:1.0);
+  const kneeLift=amp*(running?1.25:0.8);
   const legPose=(phLeg,thigh,shin,foot)=>{
     const sw=Math.sin(phLeg);
     const bend=Math.pow(Math.max(0,Math.cos(phLeg*0.92)),2); // колено гнётся в махе, прямо в опоре

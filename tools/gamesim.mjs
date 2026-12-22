@@ -237,7 +237,7 @@ const ok=(c,l)=>{if(c){pass++;console.log('  ✓',l)}else{fail++;console.log('  
   const xpBefore=xpHud.textContent;w.addXP(500,'тест');ok(xpHud.textContent!==xpBefore,'XP растёт: '+xpBefore+' -> '+xpHud.textContent);
   ok(w.document.getElementById('btnRace')!==null,'кнопка гонки есть');
   ok(w.document.getElementById('driftHud')!==null,'drift HUD есть');
-  ok(w.document.getElementById('emotionMenu')!==null,'меню эмоций есть');
+  ok(w.document.getElementById('emotionMenu')===null,'эмоции удалены');ok(w.document.getElementById('btnEmotion')===null,'кнопка эмоций удалена');
 
   console.log('\n== ОТЧЁТ ==');
   const loaded=infolog.filter(l=>l.includes('Модель успешно загружена')).length;
