@@ -108,6 +108,28 @@ new GLTFLoader().parse(ab,'',gltf=>{
   }
   ok(!nan,'no NaN / no runaway model offset after 600 frames');
 
-  console.log('\nRESULT: '+pass+' passed, '+fail+' failed');
+  // --- v3: наклон в поворот, взгляд, смерть (дельта-кватернионы мировых ориентаций) ---
+  {
+    const base={phase:0,amp:0,time:0,onGround:true,velY:0,running:false,armed:false,aim:false,punch:0,driving:false};
+    const wq=b=>{const q=new THREE.Quaternion();b.getWorldQuaternion(q);return q};
+    const dEul=(b,q0)=>{const d=wq(b).multiply(q0.clone().invert());return new THREE.Euler().setFromQuaternion(d,'XYZ')};
+    const dAng=(b,q0)=>{const d=wq(b).multiply(q0.clone().invert());return 2*Math.acos(Math.min(1,Math.abs(d.w)))};
+    for(let i=0;i<24;i++){animateGLBRig(rig,0.05,{...base,time:i*0.05,turn:0,look:0,dead:0});rig.model.updateMatrixWorld(true)}
+    const qHip0=wq(rig.hip),qSp0=wq(rig.spine),qHd0=wq(rig.head);
+    for(let i=0;i<24;i++){animateGLBRig(rig,0.05,{...base,time:i*0.05,turn:2,look:0,dead:0});rig.model.updateMatrixWorld(true)}
+    const dz=dEul(rig.hip,qHip0).z;
+    ok(dz<-0.25,'v3: крен таза в поворот (дельта z='+dz.toFixed(2)+' — влево при yaw+).');
+    ok(dAng(rig.spine,qSp0)>0.15,'v3: спина участвует в повороте');
+    for(let i=0;i<24;i++){animateGLBRig(rig,0.05,{...base,time:i*0.05,turn:0,look:0.6,dead:0});rig.model.updateMatrixWorld(true)}
+    const dy=dEul(rig.head,qHd0).y;
+    ok(dy>0.25||dy<-0.25,'v3: голова поворачивается к камере (дельта y='+dy.toFixed(2)+')');
+    for(let i=0;i<24;i++){animateGLBRig(rig,0.05,{...base,time:i*0.05,turn:0,look:0,dead:1});rig.model.updateMatrixWorld(true)}
+    ok(dAng(rig.spine,qSp0)>0.5,'v3: поза смерти — спина (угол '+dAng(rig.spine,qSp0).toFixed(2)+' рад)');
+    ok(dAng(rig.head,qHd0)>0.4,'v3: поза смерти — голова (угол '+dAng(rig.head,qHd0).toFixed(2)+' рад)');
+    ok(dAng(rig.hip,qHip0)>0.4,'v3: поза смерти — таз (угол '+dAng(rig.hip,qHip0).toFixed(2)+' рад)');
+    for(let i=0;i<24;i++){animateGLBRig(rig,0.05,{...base,time:i*0.05,turn:0,look:0,dead:0});rig.model.updateMatrixWorld(true)}
+  }
+
+console.log('\nRESULT: '+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
 },e=>{console.error('PARSE FAIL',e&&e.stack||e);process.exit(2)});

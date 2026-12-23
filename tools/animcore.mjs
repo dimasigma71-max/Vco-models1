@@ -137,6 +137,22 @@ export function animateGLBRig(rig,dt,st){
     return;
   }
 
+  /* ===== Смерть: тело обмякает, руки-ноги в стороны (ragdoll-lite) ===== */
+  if(st.dead){
+    const dk=1-Math.exp(-8*dt);
+    poseTo(rig.thighL,-0.35,0.12,0.25,dk);poseTo(rig.thighR,-0.18,-0.12,-0.30,dk);
+    poseTo(rig.shinL,0.55,0,0,dk);poseTo(rig.shinR,0.80,0,0,dk);
+    poseTo(rig.footL,-0.15,0,0,dk);poseTo(rig.footR,-0.10,0,0,dk);
+    poseTo(rig.hip,0.55,0,0.15,dk);
+    poseTo(rig.spine,0.62,0.12,0,dk);
+    poseTo(rig.head,0.35,-0.15,0,dk);
+    if(rig.upperArmL)poseTo(rig.upperArmL,0.15,0,1.25,dk);
+    if(rig.upperArmR)poseTo(rig.upperArmR,0.10,0,-1.30,dk);
+    if(rig.forearmL)poseTo(rig.forearmL,-0.35,0,0.25,dk);
+    if(rig.forearmR)poseTo(rig.forearmR,-0.30,0,-0.25,dk);
+    return;
+  }
+
   /* ===== Приземление: короткое амортизирующее приседание ===== */
   if(onGround&&ud.vcoWasAir)ud.vcoLandT=0.24;
   ud.vcoWasAir=!onGround;
@@ -160,9 +176,9 @@ export function animateGLBRig(rig,dt,st){
 
   /* ===== Корпус: таз вращается и покачивается, спина — в противоход ===== */
   const breath=Math.sin(t*1.8)*0.012;
-  poseTo(rig.hip,crouch*0.55,s*0.075*amp,s*0.030*amp,k);
-  poseTo(rig.spine,lean+breath,-s*0.105*amp+(aiming?-0.10:0)+0.30*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0)+steer*0.10,s*0.022*amp,k);
-  poseTo(rig.head,-lean*0.55+Math.sin(t*0.85)*0.02,s*0.065*amp+(amp<0.06?Math.sin(t*0.31)*0.05:0),-0.12*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0),k);
+  poseTo(rig.hip,crouch*0.55,s*0.075*amp+(st.turn||0)*0.10,s*0.030*amp-(st.turn||0)*0.24,k);
+  poseTo(rig.spine,lean+breath,-s*0.105*amp+(st.turn||0)*0.05+(aiming?-0.10:0)+0.30*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0)+steer*0.10,s*0.022*amp-(st.turn||0)*0.32,k);
+  poseTo(rig.head,-lean*0.55+Math.sin(t*0.85)*0.02,s*0.065*amp+(st.look||0)*0.85+(amp<0.06?Math.sin(t*0.31)*0.05:0),-0.12*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0),k);
 
   /* ===== Ноги ===== */
   if(!onGround){
