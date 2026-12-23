@@ -159,6 +159,7 @@ export function animateGLBRig(rig,dt,st){
   let land=0;
   if(ud.vcoLandT>0){ud.vcoLandT=Math.max(0,ud.vcoLandT-dt);land=ud.vcoLandT/0.24;}
   const crouch=land*land;
+  const crch=st.crouch?1:0;
 
   /* ===== Шаг: асимметричный цикл (мах/опора), привязан к фазе ===== */
   const phq=ph-0.22*Math.sin(2*ph);          // толчок короче маха — как у человека
@@ -168,16 +169,16 @@ export function animateGLBRig(rig,dt,st){
   const legPose=(phLeg,thigh,shin,foot)=>{
     const sw=Math.sin(phLeg);
     const bend=Math.pow(Math.max(0,Math.cos(phLeg*0.92)),2); // колено гнётся в махе, прямо в опоре
-    poseTo(thigh,-sw*legAmp-(running?0.10:0.04)-crouch*0.42,0,0,k);
-    poseTo(shin,0.13+bend*kneeLift+Math.max(0,-sw)*0.20+crouch*0.85,0,0,k);
-    poseTo(foot,0.16-0.62*bend-0.22*sw*legAmp-Math.max(0,-sw)*0.22-crouch*0.35,0,0,k);
+    poseTo(thigh,-sw*legAmp-(running?0.10:0.04)-crouch*0.42-crch*0.62,0,0,k);
+    poseTo(shin,0.13+bend*kneeLift+Math.max(0,-sw)*0.20+crouch*0.85+crch*1.05,0,0,k);
+    poseTo(foot,0.16-0.62*bend-0.22*sw*legAmp-Math.max(0,-sw)*0.22-crouch*0.35+crch*0.35,0,0,k);
   };
   const lean=0.05+amp*(running?0.17:0.09)+(aiming?0.06:0)+crouch*0.22;
 
   /* ===== Корпус: таз вращается и покачивается, спина — в противоход ===== */
   const breath=Math.sin(t*1.8)*0.012;
-  poseTo(rig.hip,crouch*0.55,s*0.075*amp+(st.turn||0)*0.10,s*0.030*amp-(st.turn||0)*0.24,k);
-  poseTo(rig.spine,lean+breath,-s*0.105*amp+(st.turn||0)*0.05+(aiming?-0.10:0)+0.30*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0)+steer*0.10,s*0.022*amp-(st.turn||0)*0.32,k);
+  poseTo(rig.hip,crouch*0.55-crch*0.28,s*0.075*amp+(st.turn||0)*0.10,s*0.030*amp-(st.turn||0)*0.24,k);
+  poseTo(rig.spine,lean+breath+crch*0.18,-s*0.105*amp+(st.turn||0)*0.05+(aiming?-0.10:0)+0.30*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0)+steer*0.10,s*0.022*amp-(st.turn||0)*0.32,k);
   poseTo(rig.head,-lean*0.55+Math.sin(t*0.85)*0.02,s*0.065*amp+(st.look||0)*0.85+(amp<0.06?Math.sin(t*0.31)*0.05:0),-0.12*(st.punch>0?Math.sin(Math.min(1,st.punch*1.25)*Math.PI):0),k);
 
   /* ===== Ноги ===== */
@@ -255,5 +256,6 @@ export function animateGLBRig(rig,dt,st){
   let bob=0;
   if(onGround&&amp>0.05)bob+=Math.abs(Math.sin(ph))*0.028*amp*(running?1.6:1);
   if(crouch>0.01)bob-=crouch*0.16;
+  if(crch)bob-=crch*0.13;
   if(bob!==0){rig.model.position.y+=bob;ud._bobApplied=bob;}
 }
