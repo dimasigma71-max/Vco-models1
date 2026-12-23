@@ -30,19 +30,19 @@ canvas{display:block;touch-action:none}
 #btnPlay{position:absolute;bottom:24px;right:24px;padding:12px 28px;font-size:18px;font-weight:800;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #leftButtons{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
 .side-btn{padding:9px 15px;font-size:13px;font-weight:600;background:rgba(30,41,59,.85);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;cursor:pointer;backdrop-filter:blur(5px)}
-#userDisplay{position:fixed;top:8px;left:136px;z-index:150;background:rgba(0,0,0,.65);color:#fff;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;gap:8px}
+#userDisplay{position:fixed;top:8px;left:120px;z-index:150;background:rgba(13,19,30,.62);color:#fff;padding:3px 7px;border-radius:9px;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #userDisplay .info{line-height:1.1}
 #userDisplay .nick{font-size:12px;font-weight:700;color:#60a5fa}
 #userDisplay .id{font-size:8px;color:#94a3b8;font-family:monospace;margin-top:1px}
 #btnSettingsGear{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;width:26px;height:26px;border-radius:6px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #moneyDisplay{position:fixed;top:40px;right:8px;z-index:150;background:rgba(0,0,0,.65);color:#4ade80;padding:5px 10px;border-radius:6px;font-size:14px;font-weight:800;font-family:'Courier New',monospace;border:1px solid rgba(74,222,128,.4)}
-#wantedStars{position:fixed;top:94px;right:8px;z-index:150;background:rgba(0,0,0,.65);padding:5px 10px;border-radius:6px;font-size:16px;letter-spacing:2px;border:1px solid rgba(255,255,255,.2);display:flex;gap:2px}
+#wantedStars{position:fixed;top:74px;right:8px;z-index:150;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:7px;font-size:11px;letter-spacing:1px;border:1px solid rgba(255,255,255,.16);display:flex;gap:1px}
 #minimapWrap{position:fixed;top:8px;left:8px;z-index:140;display:flex;flex-direction:column;gap:6px}
-#minimap{width:120px;height:120px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.4);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#minimap{width:104px;height:104px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32);cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.42)}
 #minimapCanvas{display:block;width:100%;height:100%}
-#healthBarWrap{width:120px;height:10px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);border-radius:4px;overflow:hidden}
+#healthBarWrap{width:104px;height:5px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);border-radius:3px;overflow:hidden}
 #healthBar{height:100%;width:100%;background:#ef4444;transition:width .2s}
-#ammoDisplay{position:fixed;top:54px;right:10px;bottom:auto;z-index:150;background:rgba(10,18,28,.72);color:#fff;padding:6px 12px 6px 34px;border-radius:8px;font-size:17px;font-weight:800;font-family:monospace;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);min-width:92px;text-align:center}#ammoDisplay:before{content:"";position:absolute;left:10px;top:50%;width:17px;height:7px;transform:translateY(-50%) rotate(-8deg);border-radius:2px;background:#e7edf5;box-shadow:5px -4px 0 -2px #e7edf5}
+#ammoDisplay{position:fixed;top:50px;right:8px;bottom:auto;z-index:150;background:rgba(10,18,28,.62);color:#fff;padding:3px 8px 3px 24px;border-radius:8px;font-size:12px;font-weight:800;font-family:monospace;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);min-width:62px;text-align:center}#ammoDisplay:before{content:"";position:absolute;left:7px;top:50%;width:12px;height:5px;transform:translateY(-50%) rotate(-8deg);border-radius:2px;background:#e7edf5;box-shadow:4px -3px 0 -2px #e7edf5}
 #ammoDisplay .reserve{font-size:12px;opacity:.6}
 #fullMap{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #fullMapCanvasWrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0}
@@ -81,20 +81,20 @@ canvas{display:block;touch-action:none}
 .admin-content button{padding:10px 16px;font-size:13px;font-weight:700;border-radius:8px;cursor:pointer;border:none;min-width:110px;color:#fff}
 .admin-log{width:100%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px;font-family:monospace;font-size:11px;color:#a0a0a0;max-height:300px;overflow-y:auto;text-align:left;white-space:pre-wrap}
 #gameControls{position:fixed;inset:0;z-index:10;pointer-events:none}
-#quickHudPanel{position:fixed;left:136px;right:auto;top:8px;display:flex;flex-direction:column;gap:5px;pointer-events:auto;z-index:145}
-#quickHudPanel button{width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.48);background:rgba(20,28,40,.42);color:#fff;font-size:15px;line-height:28px;opacity:.6;backdrop-filter:blur(8px);box-shadow:0 2px 7px rgba(0,0,0,.18)}
+#quickHudPanel{position:fixed;left:10px;right:auto;top:122px;display:flex;flex-direction:row;gap:5px;pointer-events:auto;z-index:145}
+#quickHudPanel button{width:25px;height:25px;min-width:25px;min-height:25px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(16,22,30,.5);color:#fff;font-size:11px;line-height:23px;opacity:.85;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #quickHudPanel button:active{opacity:.9}
 @media(max-width:520px){#quickHudPanel{left:136px;right:auto;top:8px}}
 #gameControls>*{pointer-events:auto}
-#joy{position:fixed;left:18px;bottom:18px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.3);touch-action:none;z-index:10}
+#joy{position:fixed;left:14px;bottom:14px;width:108px;height:108px;border-radius:50%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.28);touch-action:none;z-index:10}
 #joy.active{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.7)}
-#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.75);border:2px solid rgba(255,255,255,.95);pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-#actionBtns{position:fixed;right:12px;bottom:12px;display:grid;grid-template-columns:auto auto;gap:9px;align-items:end;justify-items:end;z-index:200}
+#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.7);border:1.5px solid rgba(255,255,255,.9);pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#actionBtns{position:fixed;right:10px;bottom:12px;display:grid;grid-template-columns:auto auto;gap:8px;align-items:end;justify-items:end;z-index:200}
 .btn{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.38);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;touch-action:none;backdrop-filter:blur(4px)}
-#btnPunch{width:66px;height:66px;font-size:27px;grid-row:2;grid-column:2}
-#btnJump{width:56px;height:56px;font-size:23px;grid-row:2;grid-column:1}
-#btnWeapon{width:46px;height:46px;font-size:18px;grid-row:1;grid-column:2}
-#btnReload{width:42px;height:42px;font-size:16px;grid-row:1;grid-column:1}
+#btnPunch{grid-row:2;grid-column:2;font-size:19px}
+#btnJump{grid-row:2;grid-column:1;font-size:19px}
+#btnWeapon{grid-row:1;grid-column:2;font-size:16px}
+#btnReload{grid-row:1;grid-column:1;font-size:15px}
 #btnWeapon,#btnPunch,#btnJump,#btnReload{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.52);box-shadow:0 4px 16px rgba(0,0,0,.22);backdrop-filter:blur(9px)}
 #weaponMenu{position:fixed;right:90px;bottom:90px;z-index:20;display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.9);padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.4)}
 .weapon-slot{width:60px;height:60px;border-radius:8px;background:rgba(255,255,255,.1);border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
@@ -102,19 +102,19 @@ canvas{display:block;touch-action:none}
 .weapon-slot.locked{opacity:.3}
 #carControls{position:fixed;inset:0;z-index:10;pointer-events:none}
 #carControls>*{pointer-events:auto}
-.pedal{position:absolute;bottom:20px;width:76px;height:96px;border-radius:18px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;font-weight:900;backdrop-filter:blur(9px);box-shadow:0 5px 18px rgba(0,0,0,.22)}
+.pedal{position:absolute;bottom:20px;width:56px;height:68px;border-radius:14px;border:1.4px solid rgba(255,255,255,.42);background:rgba(16,22,30,.5);color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center;font-weight:900;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.22)}
 #btnGas{right:18px}#btnBrake{right:94px}
-.steer{position:absolute;bottom:20px;width:78px;height:78px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;font-weight:900;backdrop-filter:blur(9px);box-shadow:0 5px 18px rgba(0,0,0,.22)}
+.steer{position:absolute;bottom:20px;width:56px;height:56px;border-radius:50%;border:1.4px solid rgba(255,255,255,.42);background:rgba(16,22,30,.5);color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center;font-weight:900;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.22)}
 #btnSteerLeft{left:18px}#btnSteerRight{left:100px}
-#btnExitCar{position:absolute;right:14px;top:42%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.65);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(9px)}
-#btnEnterCar{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);padding:12px 22px;border-radius:12px;font-size:15px;font-weight:700;border:2px solid rgba(255,255,255,.5);background:rgba(46,134,222,.9);color:#fff;z-index:10}
-#btnJob{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);padding:12px 22px;border-radius:12px;font-size:15px;font-weight:700;border:2px solid rgba(255,255,255,.5);background:rgba(234,179,8,.95);color:#000;z-index:10}
+#btnExitCar{position:absolute;right:12px;top:38%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(16,22,30,.5);border:1.4px solid rgba(255,255,255,.5);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+#btnEnterCar{position:fixed;right:12px;left:auto;bottom:158px;transform:none;padding:7px 12px;border-radius:16px;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.35);background:rgba(46,134,222,.82);color:#fff;z-index:10;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#btnJob{position:fixed;right:12px;left:auto;bottom:192px;transform:none;padding:7px 12px;border-radius:16px;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.3);background:rgba(234,179,8,.88);color:#1a1200;z-index:10}
 #customAlert{position:fixed;top:12%;left:50%;transform:translateX(-50%);background:rgba(12,16,26,.82);color:#fff;padding:8px 16px;border-radius:10px;border:1px solid rgba(120,180,255,.35);z-index:1000;text-align:center;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .3s;pointer-events:none;font-size:16px;max-width:90vw}
 #arrestScreen{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;color:#fff;font-size:42px;font-weight:900;letter-spacing:6px;opacity:0;transition:opacity .3s}
 #arrestScreen.show{opacity:1}
 #arrestScreen h1{color:#ef4444}
 #errorLog{position:fixed;top:0;left:0;width:100%;background:rgba(255,0,0,.8);color:#fff;font-size:10px;z-index:9999;padding:5px;display:none;word-break:break-all}
-#consoleBtn{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:2000;background:rgba(0,0,0,.8);color:#0f0;border:1px solid #0f0;padding:5px 10px;border-radius:5px;font-family:monospace;font-size:12px;cursor:pointer;display:none}
+#consoleBtn{position:fixed;right:6px;top:22%;transform:none;z-index:2000;background:rgba(0,0,0,.5);color:#7dffa8;border:1px solid rgba(125,255,168,.45);padding:2px 5px;border-radius:6px;font-family:monospace;font-size:8px;cursor:pointer;display:none;opacity:.75}
 #consoleBox{position:fixed;top:40px;right:8px;left:8px;max-height:50%;z-index:2001;background:rgba(0,0,0,.95);color:#0f0;border:1px solid #0f0;padding:10px;font-family:monospace;font-size:12px;overflow-y:auto;display:none;border-radius:5px}
 #consoleBox .err{color:#f00}
 
@@ -240,7 +240,7 @@ canvas{display:block;touch-action:none}
 
 /* === VCO GCO visual polish === */
 #moneyDisplay{top:10px;right:10px}
-#onlineCount{position:fixed;top:48px;right:10px;z-index:151;padding:4px 9px;border:1px solid rgba(96,165,250,.5);border-radius:6px;background:rgba(5,8,12,.78);color:#dbeafe;font:700 11px monospace;pointer-events:none}
+#onlineCount{position:fixed;top:32px;right:8px;z-index:151;padding:2px 7px;border:1px solid rgba(96,165,250,.4);border-radius:6px;background:rgba(5,8,12,.66);color:#dbeafe;font:700 9px monospace;pointer-events:none}
 #ammoDisplay{
   position:fixed;top:56px;right:10px;bottom:auto;z-index:152;
   min-width:112px;min-height:42px;padding:5px 10px;
@@ -270,12 +270,12 @@ canvas{display:block;touch-action:none}
 #quickHudPanel button{filter:grayscale(1) brightness(1.35)}
 #quickHudPanel button:active{opacity:1;transform:scale(.96)}
 #actionBtns .btn{
-  width:56px;height:56px;padding:0;border-radius:50%;
-  border:1.8px solid rgba(255,255,255,.78);
-  background:rgba(255,255,255,.15);color:#fff;
-  font-size:24px;font-weight:800;
-  box-shadow:0 5px 16px rgba(0,0,0,.22);
-  backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px)
+  width:42px;height:42px;padding:0;border-radius:50%;
+  border:1.3px solid rgba(255,255,255,.38);
+  background:rgba(16,22,30,.5);color:#fff;
+  font-size:17px;font-weight:800;
+  box-shadow:0 3px 10px rgba(0,0,0,.22);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
 }
 #actionBtns .btn{filter:grayscale(1) brightness(1.35)}
 #weaponMenu .weapon-slot span{filter:grayscale(1) brightness(1.7)}
@@ -366,8 +366,8 @@ canvas{display:block;touch-action:none}
 
 
 /* === Банкомат: взлом и побег === */
-#btnATM,#btnBag{position:fixed;left:50%;transform:translateX(-50%);padding:12px 22px;border-radius:12px;font-size:15px;font-weight:700;border:2px solid rgba(255,255,255,.5);z-index:10}
-#btnATM{bottom:212px;background:rgba(234,179,8,.95);color:#000}
+#btnATM,#btnBag{position:fixed;right:12px;left:auto;bottom:226px;transform:none;padding:7px 12px;border-radius:16px;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.3);background:rgba(34,120,60,.9);color:#fff;z-index:10}
+#btnATM{position:fixed;right:12px;left:auto;bottom:260px;transform:none;padding:7px 12px;border-radius:16px;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.3);z-index:10;background:rgba(234,179,8,.9);color:#1a1200}
 #btnBag{bottom:264px;background:rgba(34,197,94,.95);color:#fff}
 #atmMenu{background:rgba(0,0,0,.85);z-index:220}
 #escapeTimer{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:160;background:rgba(0,0,0,.7);padding:8px 18px;border-radius:10px;font:800 18px monospace;border:1px solid rgba(255,107,107,.6);pointer-events:none}
@@ -380,7 +380,7 @@ canvas{display:block;touch-action:none}
 .map-zoom-btns button{width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:800;cursor:pointer}
 
 /* === Блок 1: прицел === */
-#speedo{position:fixed;right:22px;bottom:190px;padding:10px 16px;background:rgba(12,16,26,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#eaf2ff;font:bold 26px/1 'Segoe UI',Arial;letter-spacing:1px;pointer-events:none}
+#speedo{position:fixed;right:14px;bottom:112px;padding:5px 10px;background:rgba(12,16,26,.66);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#eaf2ff;font:bold 17px/1.2 'Segoe UI',Arial;letter-spacing:.5px;pointer-events:none;text-align:center}
 #speedo small{font-size:12px;opacity:.75;font-weight:600}
 #carControls #btnDrift{position:absolute;right:16px;bottom:84px;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,214,120,.85);background:rgba(255,180,50,.24);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;font-weight:900;backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);box-shadow:0 5px 18px rgba(0,0,0,.24)}
 #carControls,#carControls *,#actionBtns,#actionBtns .btn,#joy,#quickHudPanel button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -423,7 +423,7 @@ canvas{display:block;touch-action:none}
 .dock-btn:active{transform:scale(.93);background:rgba(255,181,46,.5)}
 #mainMenu #btnPlay{right:14px;bottom:14px;left:auto;top:auto;position:absolute;min-width:196px;max-width:240px;width:auto;margin:0;padding:14px 28px;font-size:22px;letter-spacing:2px;border-radius:16px;background:linear-gradient(135deg,#ffb52e,#f08a12);border:1px solid rgba(255,225,170,.65);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(240,138,18,.42)}
 #mainMenu #btnPlay:active{transform:scale(.96)}
-#chatBar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;display:flex;align-items:center;gap:8px;background:rgba(13,19,30,.78);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 12px;max-width:74%;z-index:40;pointer-events:none}
+#chatBar{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;display:flex;align-items:center;gap:6px;background:rgba(13,19,30,.62);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 8px;max-width:56%;z-index:40;pointer-events:none}
 #userDisplay{position:fixed;top:10px;left:10px;display:flex;gap:9px;align-items:center;background:rgba(13,19,30,.82);border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:8px 10px 10px 8px;z-index:30;box-shadow:0 8px 22px rgba(0,0,0,.42)}
 .hud-card-avatar{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#ffb52e,#e87513);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
 .hud-card-row{display:flex;align-items:center;gap:7px}
@@ -433,7 +433,7 @@ canvas{display:block;touch-action:none}
 .hud-card-xp{position:relative;width:150px;height:6px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:5px}
 .hud-card-xp-fill{height:100%;width:0;background:linear-gradient(90deg,#ffd24a,#ffb52e);border-radius:5px}
 #btnSettingsGear{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:9px;width:32px;height:32px;cursor:pointer;font-size:15px;align-self:flex-start}
-#moneyDisplay{position:fixed;top:10px;right:10px;background:rgba(13,19,30,.82);border:1px solid rgba(120,255,170,.28);color:#7dffa8;font-weight:800;font-size:18px;border-radius:11px;padding:9px 16px;z-index:30;box-shadow:0 8px 22px rgba(0,0,0,.42)}
+#moneyDisplay{position:fixed;top:6px;right:8px;background:rgba(13,19,30,.66);border:1px solid rgba(120,255,170,.22);color:#7dffa8;font-weight:800;font-size:12.5px;border-radius:9px;padding:4px 9px;z-index:30;box-shadow:0 4px 12px rgba(0,0,0,.32)}
 #ammoDisplay{position:fixed;top:58px;right:10px;background:rgba(13,19,30,.82);border:1px solid rgba(255,255,255,.16);color:#e8eef5;font-weight:700;font-size:13px;border-radius:11px;padding:8px 14px;z-index:30}
 #xpHud{display:none!important}
 
@@ -445,7 +445,7 @@ canvas{display:block;touch-action:none}
 #actionBtns .btn:active{transform:scale(.92);background:rgba(255,181,46,.55)}
 #actionBtns .btn.active{background:rgba(255,181,46,.6);border-color:rgba(255,220,150,.8)}
 #btnJump{width:74px;height:74px;font-size:27px;right:0;bottom:0}
-#btnCrouch{width:56px;height:56px;font-size:19px;right:84px;bottom:8px}
+#btnCrouch{grid-row:3;grid-column:2;font-size:15px}
 #btnPunch{width:56px;height:56px;font-size:20px;right:8px;bottom:84px}
 #btnWeapon{width:50px;height:50px;font-size:18px;right:92px;bottom:76px}
 #btnReload{width:44px;height:44px;font-size:16px;right:32px;bottom:150px}
@@ -460,10 +460,17 @@ canvas{display:block;touch-action:none}
 #pedalPad .pedal.gas{position:static;width:84px;height:120px;font-size:28px;background:rgba(34,197,94,.42)}
 #pedalPad .pedal.small{position:static;width:58px;height:58px;font-size:19px;opacity:.85}
 #pedalPad .pedal:active{transform:scale(.94)}
-#btnHorn{position:fixed;right:196px;bottom:34px;width:52px;height:52px;border-radius:50%;font-size:20px;background:rgba(20,27,40,.62);border:2px solid rgba(255,255,255,.28);color:#fff;cursor:pointer}
+#btnHorn{position:fixed;right:150px;bottom:26px;width:42px;height:42px;border-radius:50%;font-size:16px;background:rgba(16,22,30,.5);border:1.4px solid rgba(255,255,255,.35);color:#fff;cursor:pointer}
 #btnExitCar{position:fixed;right:196px;bottom:96px;width:46px;height:46px;border-radius:14px;font-size:16px;background:rgba(190,50,50,.55);border:2px solid rgba(255,255,255,.3);color:#fff;cursor:pointer}
 #quickHudPanel{position:fixed;left:14px;bottom:180px;display:flex;flex-direction:column;gap:8px}
 #quickHudPanel button{width:42px;height:42px;border-radius:12px;font-size:17px;background:rgba(20,27,40,.6);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer}
+/* HUD compact: карточка игрока */
+#userDisplay .hud-card-avatar{width:22px;height:22px;font-size:11px}
+#userDisplay .hud-card-row{font-size:10px;gap:4px}
+#userDisplay .hud-card-id{font-size:8px}
+#userDisplay .hud-card-lvl{font-size:8px;padding:1px 4px}
+#userDisplay .hud-card-xp{width:56px;height:3px}
+#userDisplay #btnSettingsGear{width:20px;height:20px;font-size:10px;padding:0}
 </style>
 </head>
 <body>
@@ -2008,7 +2015,7 @@ function animateGLBRig(rig,dt,st){
       pickup:'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/pickup.glb',
       police:'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/police.car.glb'
     };
-    if(carAssets[type])replaceWithGLB(cg,carAssets[type],new THREE.Vector3(2.2,1.8,5.0),'vehicle',carMeta);
+    if(carAssets[type])replaceWithGLB(cg,carAssets[type],new THREE.Vector3(2.85,2.35,6.5),'vehicle',carMeta);
     return{group:cg,type};
   }
   const carColor=vt=>vt==='lambo'?0x111111:vt==='bugatti'?0x1768d3:vt==='pickup'?0x777777:0xd63031;
@@ -2841,6 +2848,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     drape(1.16,0.14,2.1,0,0.17,0,true);          // подол ткани у земли
     const seam=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.03,3.1),clothDark);seam.position.set(0,1.3,-0.18);seam.rotation.x=0.05;cover.add(seam);
     cover.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    cover.scale.setScalar(1.32);
     cover.visible=false;
     ms.add(cover);
     // ---- наряд сцены: всё на ЗЕМЛЕ вокруг платформы (сама платформа пустая — только игрок и машина) ----
