@@ -2039,10 +2039,11 @@ function animateGLBRig(rig,dt,st){
     });
   }
   function respawnPersonalCar(type,x,z,rot){
-    if(personalCarData&&personalCarData.group){disposeObj3D(personalCarData.group);scene.remove(personalCarData.group)}
+    if(personalCarData&&personalCarData.group){disposeObj3D(personalCarData.group);scene.remove(personalCarData.group);try{if(menuCarRef===personalCarData.group&&menuScene)menuScene.remove(personalCarData.group)}catch(e){}}
     personalCarData=createCarModel(type,carColor(type));
     personalCarData.group.position.set(x,0,z);personalCarData.group.rotation.y=rot||0;
     scene.add(personalCarData.group);carData=personalCarData;
+    try{if(typeof syncMenuCar==='function')syncMenuCar()}catch(e){}
   }
   const parkedPoliceCars=[];
   for(let i=0;i<2;i++){const p=createCarModel('police',0x1a2a4a);p.group.position.set(22+i*4,0,40);p.group.rotation.y=Math.PI/2;scene.add(p.group);parkedPoliceCars.push(p)}
@@ -2824,13 +2825,89 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     cover.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
     cover.visible=false;
     ms.add(cover);
+    // ---- наряд сцены: банкомат, фонари, ящики, скамейка, кусты ----
+    const atmBody=new THREE.MeshStandardMaterial({color:0x2e3844,roughness:0.55,metalness:0.35});
+    const atmGlow=new THREE.MeshStandardMaterial({color:0x123b46,emissive:0x2ad4e8,emissiveIntensity:0.85,roughness:0.3});
+    const warmGlow=new THREE.MeshStandardMaterial({color:0x4a3a18,emissive:0xffcf7a,emissiveIntensity:0.9,roughness:0.4});
+    const woodMat=new THREE.MeshStandardMaterial({color:0x9a7b4f,roughness:0.88});
+    const metalMat=new THREE.MeshStandardMaterial({color:0x39424e,roughness:0.5,metalness:0.55});
+    function addBox(mat2,x2,y2,z2,w2,h2,d2,ry2){const m=new THREE.Mesh(new THREE.BoxGeometry(w2,h2,d2),mat2);m.position.set(x2,y2,z2);if(ry2)m.rotation.y=ry2;m.castShadow=true;m.receiveShadow=true;ms.add(m);return m}
+    // банкомат
+    (function(){
+      const g=new THREE.Group();
+      const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.95,0.72),atmBody);body.position.y=0.975;body.castShadow=true;g.add(body);
+      const screen=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.52,0.06),atmGlow);screen.position.set(0,1.32,0.38);g.add(screen);
+      const pad=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.16,0.34),metalMat);pad.position.set(0,0.92,0.42);pad.rotation.x=-0.35;g.add(pad);
+      const slot=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.07,0.05),warmGlow);slot.position.set(0,1.02,0.385);g.add(slot);
+      const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.1,0.9),atmBody);canopy.position.y=2.0;g.add(canopy);
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.07,0.09,0.03),warmGlow);stripe.position.set(0,1.78,0.372);g.add(stripe);
+      g.position.set(-3.75,0.16,-1.55);g.rotation.y=0.42;ms.add(g);
+    })();
+    // фонари
+    function lamp(x2,z2,ry2){
+      const g=new THREE.Group();
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.12,4.1,9),metalMat);pole.position.y=2.05;pole.castShadow=true;g.add(pole);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.085,0.085),metalMat);arm.position.set(0.52,4.02,0);g.add(arm);
+      const head=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.13,0.3),warmGlow);head.position.set(1.0,3.95,0);g.add(head);
+      g.position.set(x2,0.16,z2);g.rotation.y=ry2;ms.add(g);
+    }
+    lamp(-6.35,3.15,-0.5);lamp(6.4,2.85,Math.PI+0.5);
+    // ящики
+    addBox(woodMat,5.15,0.58,-3.55,0.92,0.92,0.92,0.22);
+    addBox(woodMat,5.62,0.5,-3.05,0.78,0.78,0.78,-0.35);
+    addBox(woodMat,5.38,1.28,-3.5,0.62,0.62,0.62,0.55);
+    // скамейка
+    (function(){
+      const g=new THREE.Group();
+      const seat=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.09,0.52),woodMat);seat.position.y=0.46;seat.castShadow=true;g.add(seat);
+      const back=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.44,0.08),woodMat);back.position.set(0,0.78,-0.24);back.rotation.x=-0.14;g.add(back);
+      for(const sx of [-0.72,0.72]){const leg=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.46,0.42),metalMat);leg.position.set(sx,0.23,0);g.add(leg)}
+      g.position.set(-5.75,0.16,-3.35);g.rotation.y=0.55;ms.add(g);
+    })();
+    // кусты
+    const bushMat2=new THREE.MeshStandardMaterial({color:0x2f7a33,roughness:0.9,flatShading:true});
+    for(const [bx,bz,bs] of [[-7.1,-4.9,0.62],[7.15,-5.05,0.55],[-7.2,4.85,0.58],[7.1,4.6,0.66]]){
+      const b=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),bushMat2);
+      b.position.set(bx,0.16+bs*0.42,bz);b.scale.set(bs,bs*0.72,bs);b.castShadow=true;ms.add(b);
+    }
+    // дальние здания — плотность панорамы
+    mkBld(-20,-12,7,8.5,5);mkBld(20,-12.5,7,9,5);mkBld(-26,-26,10,19,9);mkBld(25,-27,9,16,9);mkBld(-15,-31,12,22,10);mkBld(15,-32,11,18,10);
+    // неоновая кромка платформы
+    for(const [ex,ez,ew,ed] of [[0,5.78,15.25,0.07],[0,-5.78,15.25,0.07],[7.78,0,0.07,11.3],[-7.78,0,0.07,11.3]]){
+      const strip=new THREE.Mesh(new THREE.BoxGeometry(ew,0.035,ed),warmGlow);
+      strip.position.set(ex,0.205,ez);ms.add(strip);
+    }
     const dotTex=makeTex(32,32,(x,w,h)=>{const g=x.createRadialGradient(16,16,1,16,16,15);g.addColorStop(0,'rgba(255,255,255,0.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
     for(let i=0;i<42;i++){const d=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,transparent:true,opacity:0.22+Math.random()*0.2,depthWrite:false,fog:false}));d.position.set((Math.random()-0.5)*15,0.6+Math.random()*3.4,(Math.random()-0.5)*9);d.scale.setScalar(0.06+Math.random()*0.12);d.userData.baseY=d.position.y;d.userData.baseX=d.position.x;d.userData.ph=Math.random()*7;d.userData.ph2=Math.random()*7;ms.add(d);menuDust.push(d)}
     return ms;
   }
   menuScene=buildMenuScene();
+  let menuCarRef=null;
+  const MENU_CAR_POS=[2.75,0.16,-1.75],MENU_CAR_ROT=-0.55;
+  function syncMenuCar(){
+    if(!menu3DActive||!menuScene)return;
+    if(menuCarRef&&menuCarRef.parent===menuScene)menuScene.remove(menuCarRef);
+    menuCarRef=null;
+    const eqVeh=(equipped&&equipped.vehicle)||'default';
+    const hasCar=eqVeh==='lambo'||eqVeh==='bugatti'||eqVeh==='pickup';
+    const coverObj=menuScene.getObjectByName('lobbyCover');
+    if(hasCar&&personalCarData&&personalCarData.group){
+      const cg=personalCarData.group;
+      menuScene.add(cg);
+      cg.position.set(MENU_CAR_POS[0],MENU_CAR_POS[1],MENU_CAR_POS[2]);
+      cg.rotation.y=MENU_CAR_ROT;cg.visible=true;
+      menuCarRef=cg;
+      if(coverObj)coverObj.visible=false;
+    }else if(coverObj){
+      coverObj.visible=true;
+      coverObj.position.set(MENU_CAR_POS[0],MENU_CAR_POS[1],MENU_CAR_POS[2]);
+      coverObj.rotation.y=MENU_CAR_ROT;
+    }
+  }
   function menuTick(dt){
     const t=performance.now()*0.001;
+    const wantYaw=Math.atan2(camera.position.x-player.position.x,camera.position.z-player.position.z);
+    player.rotation.y=lerpAngle(player.rotation.y,wantYaw,1-Math.exp(-5*dt));
     const rig=playerModel&&playerModel.group&&playerModel.group.userData.playerRig;
     try{
       if(rig&&rig.animRig)animateGLBRig(rig.animRig,dt,{phase:0,amp:0.05,time:t,onGround:true,velY:0,driving:false,turn:0,look:Math.sin(t*0.32)*0.28,dead:0});
@@ -2843,15 +2920,11 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     menu3DActive=true;
     menu3DSave={pos:player.position.clone(),rotY:player.rotation.y,car:null,weapon:null};
     const wg=playerModel&&playerModel.weaponGroup;if(wg){menu3DSave.weapon=wg.visible;wg.visible=false}
-    const hasCar=!!(owned.lambo||owned.bugatti||owned.pickup);
     if(personalCarData&&personalCarData.group){
       const cg=personalCarData.group;
       menu3DSave.car={pos:cg.position.clone(),rotY:cg.rotation.y,visible:cg.visible};
-      if(hasCar){menuScene.add(cg);cg.position.set(2.75,0.16,-1.75);cg.rotation.y=-0.55;cg.visible=true}
-      else cg.visible=false;
     }
-    const coverObj=menuScene.getObjectByName('lobbyCover');
-    if(coverObj){coverObj.visible=!hasCar;coverObj.position.set(2.75,0.16,-1.75);coverObj.rotation.y=-0.55}
+    syncMenuCar();
     menuScene.add(player);
     player.position.set(0,0.16,0.55);player.rotation.y=0;
     playerModel.group.visible=true;
@@ -2863,10 +2936,13 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     scene.add(player);
     if(menu3DSave){player.position.copy(menu3DSave.pos);player.rotation.y=menu3DSave.rotY}
     const wg=playerModel&&playerModel.weaponGroup;if(wg&&menu3DSave&&typeof menu3DSave.weapon==='boolean')wg.visible=menu3DSave.weapon;
+    if(menuCarRef&&menuCarRef.parent===menuScene)menuScene.remove(menuCarRef);
+    menuCarRef=null;
     if(personalCarData&&personalCarData.group){
       const cg=personalCarData.group;
       scene.add(cg);
-      if(menu3DSave&&menu3DSave.car){cg.position.copy(menu3DSave.car.pos);cg.rotation.y=menu3DSave.car.rotY;cg.visible=menu3DSave.car.visible}
+      if(menu3DSave&&menu3DSave.car){cg.position.copy(menu3DSave.car.pos);cg.rotation.y=menu3DSave.car.rotY}
+      cg.visible=true;
     }
     const coverObj=menuScene&&menuScene.getObjectByName('lobbyCover');if(coverObj)coverObj.visible=false;
   }
