@@ -994,7 +994,7 @@ function initApp(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0xbcd9ec);scene.fog=new THREE.Fog(0xb8d4e8,110,430);
   camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1400);
   camera.position.set(0,30,65);camera.lookAt(0,5,0);
-  window.addEventListener('resize',()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.fov=(h<420)?70:60;camera.updateProjectionMatrix();renderer.setSize(w,h);if(shopRenderer)resizeShopRenderer()});
+  window.addEventListener('resize',()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;try{camera.fov=(menu3DActive)?42:((h<420)?70:60)}catch(e){camera.fov=(h<420)?70:60}camera.updateProjectionMatrix();renderer.setSize(w,h);if(shopRenderer)resizeShopRenderer()});
   function makeTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
   const asphaltTex=makeTex(512,512,(x,w,h)=>{x.fillStyle='#2c2d31';x.fillRect(0,0,w,h);for(let i=0;i<8000;i++){const g=30+Math.random()*40;x.fillStyle=`rgb(${g},${g},${g+2})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}},2,26);
   const sidewalkTex=makeTex(256,256,(x,w,h)=>{x.fillStyle='#b6b6b6';x.fillRect(0,0,w,h);x.strokeStyle='#8a8a8a';x.lineWidth=4;x.strokeRect(0,0,w,h);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke()},1,32);
@@ -1999,7 +1999,9 @@ function animateGLBRig(rig,dt,st){
     w=1.95;l=4.3;const ch=new THREE.Mesh(new THREE.BoxGeometry(w,0.5,l),bodyMat);ch.position.y=0.7;cg.add(ch);const cab=new THREE.Mesh(new THREE.BoxGeometry(w-0.3,0.6,1.9),glassMat);cab.position.set(0,1.3,-0.1);cg.add(cab);wheelZ=1.4;wheelW=0.26
     for(const sx of [-w/2+0.15,w/2-0.15]){const hl=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.15,0.1),lightMat);hl.position.set(sx,0.8,l/2+0.01);cg.add(hl);const tl=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.15,0.1),tailMat);tl.position.set(sx,0.8,-l/2-0.01);cg.add(tl)}
     cg.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-    const carMeta={rotationY:(type==='lambo'||type==='police')?Math.PI/2:(type==='pickup'?-Math.PI/2:0),noseAxis:type==='bugatti'?'z':'x',noseSign:(type==='lambo'||type==='police')?-1:1};
+    // Все машины смотрят носом в +Z группы: lambo/police GLB — нос в +X (мета была перевёрнута на π и путала перед/зад),
+    // bugatti — нос в +Z, pickup — нос в +X. Единый разворот => в лобби все передом к камере, в игре все едут лицом вперёд.
+    const carMeta={rotationY:(type==='bugatti')?0:-Math.PI/2,noseAxis:type==='bugatti'?'z':'x',noseSign:1};
     const carAssets={
       lambo:'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/lambo.glb',
       bugatti:'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/bugatti.glb',
@@ -2898,7 +2900,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
   }
   menuScene=buildMenuScene();
   let menuCarRef=null;
-  const MENU_CAR_POS=[2.75,0,-1.75],MENU_CAR_ROT=Math.PI-0.55;
+  const MENU_CAR_POS=[2.75,0,-1.75],MENU_CAR_ROT=-0.55;
   function syncMenuCar(){
     if(!menu3DActive||!menuScene)return;
     if(menuCarRef&&menuCarRef.parent===menuScene)menuScene.remove(menuCarRef);
@@ -2922,6 +2924,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
   function menuTick(dt){
     const t=performance.now()*0.001;
     el('moneyDisplay').classList.add('hidden');
+    if(camera.fov!==42){camera.fov=42;camera.updateProjectionMatrix()}
     const wantYaw=Math.atan2(camera.position.x-player.position.x,camera.position.z-player.position.z);
     player.rotation.y=lerpAngle(player.rotation.y,wantYaw,1-Math.exp(-5*dt));
     const rig=playerModel&&playerModel.group&&playerModel.group.userData.playerRig;
