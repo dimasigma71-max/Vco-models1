@@ -2790,10 +2790,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     const groundTex=makeTex(256,256,(x,w,h)=>{x.fillStyle='#4e9c4a';x.fillRect(0,0,w,h);for(let i=0;i<2200;i++){x.fillStyle=Math.random()<0.5?'rgba(40,116,42,0.5)':'rgba(126,192,94,0.45)';x.fillRect(Math.random()*w,Math.random()*h,3,3)}});
     const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({map:groundTex,roughness:0.95}));
     ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ms.add(ground);
-    const edge=new THREE.Mesh(new THREE.BoxGeometry(15.6,0.2,11.6),new THREE.MeshStandardMaterial({color:0x46525f,roughness:0.6,metalness:0.25}));
-    edge.position.y=0.1;edge.receiveShadow=true;ms.add(edge);
-    const plat=new THREE.Mesh(new THREE.BoxGeometry(15,0.16,11),new THREE.MeshStandardMaterial({color:0x252c36,roughness:0.82}));
-    plat.position.y=0.08;plat.receiveShadow=true;ms.add(plat);
+    // (плита убрана — игрок и машина стоят прямо на траве)
     const winTex=makeTex(256,256,(x,w,h)=>{x.fillStyle='#2c333e';x.fillRect(0,0,w,h);for(let r=0;r<9;r++)for(let c=0;c<8;c++){const lit=Math.random()<0.55;x.fillStyle=lit?'rgba(255,214,140,0.95)':'rgba(120,150,180,0.35)';x.fillRect(10+c*31,10+r*27,18,14)}});
     const mkBld=(x2,z2,w2,h2,d2,col2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w2,h2,d2),new THREE.MeshStandardMaterial({color:col2||0x8fa3b8,map:winTex.clone(),roughness:0.75,emissive:0x1a1508,emissiveIntensity:0.35}));m.material.map.repeat.set(Math.max(1,w2/7),Math.max(1,h2/7));m.material.map.needsUpdate=true;m.position.set(x2,h2/2,z2);m.castShadow=true;m.receiveShadow=true;ms.add(m);return m};
     const BLD_COLS=[0xff9db8,0x7fd1d6,0xffc178,0x9db4ff,0xfff0d2,0x8fd6a0];
@@ -2893,7 +2890,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     // неоновая кромка платформы — розовый и голубой
     for(const [ex,ez,ew,ed,nm] of [[0,5.78,15.25,0.07,neonPink],[0,-5.78,15.25,0.07,neonCyan],[7.78,0,0.07,11.3,neonCyan],[-7.78,0,0.07,11.3,neonPink]]){
       const strip=new THREE.Mesh(new THREE.BoxGeometry(ew,0.035,ed),nm);
-      strip.position.set(ex,0.205,ez);ms.add(strip);
+      strip.position.set(ex,0.025,ez);ms.add(strip);
     }
     const dotTex=makeTex(32,32,(x,w,h)=>{const g=x.createRadialGradient(16,16,1,16,16,15);g.addColorStop(0,'rgba(255,255,255,0.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
     for(let i=0;i<42;i++){const d=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,transparent:true,opacity:0.22+Math.random()*0.2,depthWrite:false,fog:false}));d.position.set((Math.random()-0.5)*15,0.6+Math.random()*3.4,(Math.random()-0.5)*9);d.scale.setScalar(0.06+Math.random()*0.12);d.userData.baseY=d.position.y;d.userData.baseX=d.position.x;d.userData.ph=Math.random()*7;d.userData.ph2=Math.random()*7;ms.add(d);menuDust.push(d)}
@@ -2901,7 +2898,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
   }
   menuScene=buildMenuScene();
   let menuCarRef=null;
-  const MENU_CAR_POS=[2.75,0.16,-1.75],MENU_CAR_ROT=-0.55;
+  const MENU_CAR_POS=[2.75,0,-1.75],MENU_CAR_ROT=Math.PI-0.55;
   function syncMenuCar(){
     if(!menu3DActive||!menuScene)return;
     if(menuCarRef&&menuCarRef.parent===menuScene)menuScene.remove(menuCarRef);
@@ -2924,6 +2921,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
   }
   function menuTick(dt){
     const t=performance.now()*0.001;
+    el('moneyDisplay').classList.add('hidden');
     const wantYaw=Math.atan2(camera.position.x-player.position.x,camera.position.z-player.position.z);
     player.rotation.y=lerpAngle(player.rotation.y,wantYaw,1-Math.exp(-5*dt));
     const rig=playerModel&&playerModel.group&&playerModel.group.userData.playerRig;
@@ -2933,7 +2931,7 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     }catch(e){}
     for(const d of menuDust){d.position.y=d.userData.baseY+Math.sin(t*0.32+d.userData.ph)*0.5;d.position.x=d.userData.baseX+Math.sin(t*0.17+d.userData.ph2)*0.6}
     // фиксация поз: игрок и машина/тент всегда строго на своих местах и развороте
-    player.position.set(0,0.16,0.55);
+    player.position.set(0,0,0.55);
     if(menuCarRef){menuCarRef.position.set(MENU_CAR_POS[0],MENU_CAR_POS[1],MENU_CAR_POS[2]);menuCarRef.rotation.y=MENU_CAR_ROT}
     const covPin=menuScene.getObjectByName('lobbyCover');
     if(covPin&&covPin.visible){covPin.position.set(MENU_CAR_POS[0],MENU_CAR_POS[1],MENU_CAR_POS[2]);covPin.rotation.y=MENU_CAR_ROT}
@@ -2949,10 +2947,13 @@ for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;tr.mesh.mat
     }
     syncMenuCar();
     menuScene.add(player);
-    player.position.set(0,0.16,0.55);player.rotation.y=0;
+    player.position.set(0,0,0.55);player.rotation.y=Math.PI;
     playerModel.group.visible=true;
     el('moneyDisplay').classList.add('hidden');
     camera.fov=42;camera.updateProjectionMatrix();
+    const tSnap=performance.now()*0.001;
+    camera.position.set(player.position.x+0.42+Math.sin(tSnap*0.21)*0.5,1.62+Math.sin(tSnap*0.3)*0.09,player.position.z+5.35);
+    camera.lookAt(player.position.x+0.72,1.3,player.position.z+0.1);
   }
   function exitMenu3D(){
     if(!menu3DActive)return;
