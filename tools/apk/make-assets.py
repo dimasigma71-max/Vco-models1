@@ -2,7 +2,7 @@
 """make-assets.py — собирает assets-src/ для APK из текущего index.html репозитория.
 Правки (только для копии в APK):
   1) three.js CDN -> локальные libs/three.min.js, GLTFLoader.js, DRACOLoader.js, SkeletonUtils.js
-  2) удалить <script src="https://www.gstatic.com/firebasejs/..."> (3 шт.)
+  2) удалить любые оставшиеся Firebase script tags (источник уже офлайн)
   3) loading.jpg с raw.githubusercontent -> локальный loading.jpg
 Входы: <repo>/index.html, <repo>/loading.jpg, <libs>/three.min.js, <libs>/GLTFLoader.js,
        <libs>/DRACOLoader.js, <libs>/SkeletonUtils.js
@@ -31,7 +31,9 @@ for a, b in subs:
 # 2) firebase tags -> удалить
 pat = re.compile(r'\s*<script src="https://www\.gstatic\.com/firebasejs/[^"]+"></script>')
 src, nf = pat.subn('', src)
-assert nf == 3, f'firebase tags removed: {nf}'
+# The repository source uses embedded models and has no Firebase dependency.
+# Do not require the old three-tag Firebase block when preparing an APK.
+print('Firebase script tags removed:', nf)
 
 # 3) loading.jpg -> локальный
 a = 'https://raw.githubusercontent.com/dimasigma71-max/Vco-models1/main/loading.jpg'
